@@ -29,7 +29,9 @@ export const GET = async (req: NextRequest) => {
     if (!ctx.isOwner) {
       // تصفية أولية في قاعدة البيانات، ثم التصفية الدقيقة في visibleDoc
       const cafes = ctx.activeCafes.map((c) => `"${c.replace(/"/g, "")}"`).join(",");
-      q = cafes ? q.or(`cafe.is.null,cafe.in.(${cafes})`) : q.is("cafe", null);
+      // مستند عضوية المستخدم نفسه يظهر له دائماً، حتى لو كان طلبه معلقاً لمقهى لم يُفعَّل له بعد
+      const mine = `and(col.eq.members,id.eq.${ctx.userId})`;
+      q = q.or(cafes ? `cafe.is.null,cafe.in.(${cafes}),${mine}` : `cafe.is.null,${mine}`);
     }
     const { data, error } = await q;
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });

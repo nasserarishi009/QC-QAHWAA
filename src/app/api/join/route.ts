@@ -18,14 +18,12 @@ export const POST = async (req: NextRequest) => {
   if (v.length < 4) return NextResponse.json({ ok: false, msg: "اكتب رمز الدعوة" });
 
   const db = adminClient();
-  const { data: cafes } = await db
-    .from("docs")
-    .select("id,data")
-    .eq("col", "cafes")
-    .eq("deleted", false)
-    .or(`data->codes->>mgr.eq.${v},data->codes->>bar.eq.${v}`);
-  const cm = cafes?.find((c) => (c.data as Json & { codes?: Json }).codes?.mgr === v);
-  const cs = cafes?.find((c) => (c.data as Json & { codes?: Json }).codes?.bar === v);
+  const { data: cafes, error: qErr } = await db.from("docs").select("id,data").eq("col", "cafes").eq("deleted", false);
+  if (qErr) return NextResponse.json({ ok: false, msg: "تعذّر التحقق من الرمز، حاول مرة أخرى" }, { status: 500 });
+  const norm = (x: unknown) => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const codeOf = (c: { data: unknown }, k: "mgr" | "bar") => norm(((c.data as Json).codes as Json | undefined)?.[k]);
+  const cm = cafes?.find((c) => codeOf(c, "mgr") === v);
+  const cs = cafes?.find((c) => codeOf(c, "bar") === v);
   if (!cm && !cs) return NextResponse.json({ ok: false, msg: "الرمز غير صحيح. تأكد منه مع مديرك" });
 
   const target = (cm || cs)!;

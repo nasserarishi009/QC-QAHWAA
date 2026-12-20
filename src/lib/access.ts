@@ -104,7 +104,12 @@ export const visibleDoc = (ctx: Ctx, col: string, id: string, data: Json, create
   if (ctx.isOwner) return data;
   const my = ctx.activeCafes;
   if (col === "cafes") {
-    if (!my.includes(id)) return null;
+    if (!my.includes(id)) {
+      // صاحب طلب معلّق يرى اسم المقهى الذي طلب الانضمام له فقط
+      const m = ctx.member;
+      if (m && m.pending && m.cafe === id) return { id, name: data.name };
+      return null;
+    }
     // رموز الدعوة: المدير يرى رمز الموظفين فقط، والموظف لا يرى أي رمز
     const codes = (data.codes as Json) || {};
     const clean: Json = { ...data };
@@ -174,7 +179,11 @@ export const checkWrite = (
     }
     if (id === ctx.userId) {
       // المستخدم يحدّث مستنده: لا يغيّر دوره ولا مقاهيه بنفسه
-      if (!prev || prev.data.pending) return { ok: true, data: { id, pending: true, at: next.at ?? Date.now(), name: next.name ?? "" } };
+      if (!prev || prev.data.pending) {
+        // لا نمسح طلب الانضمام لمقهى إذا أعاد المتصفح كتابة المستند
+        const keep = prev && typeof prev.data.cafe === "string" ? { cafe: prev.data.cafe, role: "bar" } : {};
+        return { ok: true, data: { id, pending: true, at: next.at ?? Date.now(), name: next.name ?? "", ...keep } };
+      }
       return { ok: true, data: { ...next, role: prev.data.role, cafes: prev.data.cafes, cafe: prev.data.cafe, pending: prev.data.pending } };
     }
     // المدير يقبل موظفاً أو يعدّل بياناته
