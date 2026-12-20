@@ -747,24 +747,23 @@ function vSet(){
 }
 
 /* ---------- ملف إكسل الشامل ---------- */
-const MNAME=Object.fromEntries(Object.entries(METHODS).map(([k,v])=>[v,k]));
+const MNAME={...Object.fromEntries(Object.entries(METHODS).map(([k,v])=>[v,k])),'قهوة مقطرة':'filter','تقطير':'filter','فلتر':'filter','اسبريسو':'espresso','كولدبرو':'cold'};
 const tcell=v=>{if(typeof v==='number'&&v>0&&v<1){const m=Math.round(v*1440);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}return String(v??'').trim()};
 const rtime=v=>{if(typeof v==='number'&&v>0&&v<1){const t=v*24,h=Math.floor(t),m=Math.round((t-h)*60);return parseT(h+':'+String(m).padStart(2,'0'))}return parseT(String(v??'').trim())};
 const SETK=()=>[['الضريبة 15٪ (نعم/لا)',price().vat!==false?'نعم':'لا','vat'],['درجة النجاح في الاختبار ٪',cfgOf().pass,'pass'],...Object.entries(METHODS).flatMap(([k,v])=>[['هامش جرعة '+v+' (غ)',cfgOf().tol[k].dose,'td_'+k],['هامش '+(k==='espresso'?'الوزن الخارج':'الماء')+' '+v+' (غ)',cfgOf().tol[k].out,'to_'+k]]),...Object.entries(AL_LBL).map(([k,[l,u]])=>['تنبيه: '+l+' ('+u+')',AL()[k],'al_'+k])];
 async function dlMaster(){
-  try{await XLSXJS()}catch(e){return flash('تعذّر تحميل أداة الإكسل')}
   const B=items('bean'),M=items('milk'),Dr=S.drinks.filter(d=>d.cafe===S.cafe),R=S.recipes.filter(r=>r.cafe===S.cafe&&r.active!==false);
-  const help=[['ملف بيانات المقهى: '+(cafeObj().name||'')],[''],['كل صفحة لنوع من البيانات. الصف الأول عناوين لا تغيّره، واكتب البيانات تحته.'],['البن والحليب والمشروبات: الموجود بنفس الاسم تُحدَّث أسعاره.'],['الوصفات: الطريقة واحدة من: '+Object.values(METHODS).join('، ')+'. الزمن ثوانٍ للإسبريسو، ودقائق:ثوانٍ للفلتر (اكتبه كنص مثل 2:30)، وساعات للكولد برو.'],['بنود الجودة: إذا كتبت بنوداً هنا تستبدل قائمة المقهى كلها. حرج = نعم أو لا. الوقت مثل 06:00.'],['الشفتات: تستبدل شفتات المقهى. الموظفون: يُضافون لجواز المهارات.'],['الإعدادات: غيّر القيمة فقط في العمود الثاني.'],['استخدامات البن المسموحة: '+BUSE.join('، ')]];
-  saveFile(`بيانات-${cafeObj().name||'المقهى'}.xlsx`,book([
+  const help=[['ملف بيانات المقهى: '+(cafeObj().name||'')],[''],['كل صفحة لنوع من البيانات. الصف الأول عناوين لا تغيّره، واكتب البيانات تحته.'],['البن والحليب والمشروبات: الموجود بنفس الاسم تُحدَّث أسعاره.'],['الوصفات: الطريقة واحدة من: '+Object.values(METHODS).join('، ')+'. الزمن ثوانٍ للإسبريسو، ودقائق:ثوانٍ للفلتر (اكتبه كنص مثل 2:30)، وساعات للكولد برو.'],['بنود الجودة: إذا كتبت بنوداً هنا تستبدل قائمة المقهى كلها. حرج = نعم أو لا. الوقت مثل 06:00.'],['الشفتات: تستبدل شفتات المقهى. الموظفون: يُضافون لجواز المهارات.'],['الإعدادات: غيّر القيمة فقط في العمود الثاني.'],['استخدامات البن المسموحة: '+BUSE.join('، ')],[''],['الخانات اللي فيها سهم ▼ تختار منها من قائمة جاهزة: طريقة التحضير، استخدام البن، نوع الحليب، البن والحليب في المشروبات، الشفت، وحرج نعم أو لا.']];
+  try{saveFile(`بيانات-${cafeObj().name||'المقهى'}.xlsx`,await bookX([
    ['تعليمات',help,[100]],
-   ['البن',[H.bean,...(B.length?B.map(i=>[i.name,i.use,i.size,i.price,i.roaster||'']):[['بلند البيت','مشروبات الحليب',1000,95]])],[24,20,18,14]],
-   ['الحليب',[H.milk,...(M.length?M.map(i=>[i.name,i.size,i.price]):[['كامل الدسم',1750,11],['الشوفان',1000,15]])],[20,18,14]],
-   ['المشروبات',[H.drink,...Dr.map(d=>[d.name,iName(d.beanId),d.bean,iName(d.milkId),d.milk,d.pack,d.extra,d.price])],[20,22,12,20,12,18,14,16]],
-   ['الوصفات',[['البن','المعالجة','الطريقة','الجرعة (غ)','الخارج أو الماء (غ)','أقل زمن','أعلى زمن','الحرارة','ملاحظات'],...R.map(r=>[r.bean,r.process,METHODS[r.method],r.dose,r.out,fmtT(r.tmin),fmtT(r.tmax),r.temp,r.notes])],[22,14,14,12,16,10,10,10,30]],
-   ['بنود الجودة',[['القسم','البند','الشفت','يبدأ','ينتهي','حرج (نعم/لا)'],...qcItems().map(x=>[x.s,x.t,x.sh||'',x.from||'',x.to||'',x.crit?'نعم':'لا'])],[14,44,12,10,10,12]],
+   ['البن',[H.bean,...(B.length?B.map(i=>[i.name,i.use,i.size,i.price,i.roaster||'']):[['بلند البيت','مشروبات الحليب',1000,95]])],[24,20,18,14,20],{1:{list:'use'},4:{list:'roaster',soft:1}}],
+   ['الحليب',[H.milk,...(M.length?M.map(i=>[i.name,i.size,i.price]):[['كامل الدسم',1750,11],['الشوفان',1000,15]])],[20,18,14],{0:{list:'milk',soft:1}}],
+   ['المشروبات',[H.drink,...Dr.map(d=>[d.name,iName(d.beanId),d.bean,iName(d.milkId),d.milk,d.pack,d.extra,d.price])],[20,22,12,20,12,18,14,16],{0:{list:'drink',soft:1},1:XL_BEAN,3:XL_MILK}],
+   ['الوصفات',[['البن','المعالجة','الطريقة','الجرعة (غ)','الخارج أو الماء (غ)','أقل زمن','أعلى زمن','الحرارة','ملاحظات'],...R.map(r=>[r.bean,r.process,METHODS[r.method],r.dose,r.out,fmtT(r.tmin),fmtT(r.tmax),r.temp,r.notes])],[22,14,16,12,16,10,10,10,30],{0:{...XL_BEAN,soft:1},1:{list:'proc',soft:1},2:{list:'method'}}],
+   ['بنود الجودة',[['القسم','البند','الشفت','يبدأ','ينتهي','حرج (نعم/لا)'],...qcItems().map(x=>[x.s,x.t,x.sh||'',x.from||'',x.to||'',x.crit?'نعم':'لا'])],[14,44,12,10,10,12],{0:{list:'sec',soft:1},2:{list:'shift'},5:{list:'yes'}}],
    ['الشفتات',[['اسم الشفت','من','إلى'],...shifts().map(z=>[z.n,z.from,z.to])],[16,10,10]],
    ['الموظفون',[['الاسم'],...staffList(S.cafe).map(n=>[n])],[24]],
-   ['الإعدادات',[['الإعداد','القيمة'],...SETK().map(([l,v])=>[l,v])],[44,14]]]));
+   ['الإعدادات',[['الإعداد','القيمة'],...SETK().map(([l,v])=>[l,v])],[44,14]]],xlLists()))}catch(e){flash('تعذّر تجهيز ملف الإكسل')}
 }
 async function readMaster(f){
   try{await XLSXJS()}catch(e){return flash('تعذّر تحميل أداة الإكسل')}
@@ -1094,6 +1093,26 @@ function reportText(){
 const libs={};
 const lib=(k,src)=>libs[k]||(libs[k]=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>{delete libs[k];no(new Error('lib'))};document.head.append(sc)}));
 const XLSXJS=()=>lib('x','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+const XLJS=()=>lib('e','https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js');
+/* ملف إكسل بقوائم منسدلة: كل صفحة [الاسم، الصفوف، العرض، القوائم] والقوائم {رقم العمود:{list|ref, soft}} */
+async function bookX(sheets,lists){
+  try{await XLJS()}catch(e){await XLSXJS();return book(sheets)}
+  const wb=new ExcelJS.Workbook(),refs={},LN='القوائم',keys=Object.keys(lists||{});
+  keys.forEach((k,i)=>{const L=String.fromCharCode(65+i);refs[k]=`'${LN}'!$${L}$1:$${L}$${Math.max(1,lists[k].length)}`});
+  for(const [n,rows,w,dv] of sheets){
+    const ws=wb.addWorksheet(n,{views:[{rightToLeft:true,state:'frozen',ySplit:n==='تعليمات'?0:1}]});
+    rows.forEach(r=>ws.addRow(r));(w||rows[0]||[]).forEach((x,i)=>{ws.getColumn(i+1).width=x});
+    if(n!=='تعليمات'){const h=ws.getRow(1);h.font={bold:true,color:{argb:'FFFFFFFF'}};h.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF9A4F1D'}};h.height=22}
+    for(const [ci,d] of Object.entries(dv||{})){const f=d.ref||refs[d.list];if(!f)continue;const c=ws.getColumn(+ci+1).letter;
+      ws.dataValidations.add(`${c}2:${c}500`,{type:'list',allowBlank:true,formulae:[f],showErrorMessage:true,errorStyle:d.soft?'information':'stop',errorTitle:'اختر من القائمة',error:d.soft?'هذه القيمة غير موجودة في القائمة. تقدر تكملها إذا كانت صحيحة.':'اختر قيمة من القائمة المنسدلة فقط.',showInputMessage:true,promptTitle:'اختر من القائمة',prompt:'اضغط السهم بجانب الخانة واختر.'})}
+  }
+  const L=wb.addWorksheet(LN,{state:'veryHidden'});keys.forEach((k,i)=>lists[k].forEach((v,j)=>{L.getCell(j+1,i+1).value=v}));
+  return new Uint8Array(await wb.xlsx.writeBuffer());
+}
+const XL_PROC=['مغسولة','طبيعية','عسل','لاهوائية','مقشورة رطبة'];
+const xlLists=()=>({method:Object.values(METHODS),use:BUSE,milk:[...new Set([...MTYPES,...items('milk').map(i=>i.name)])],yes:['نعم','لا'],shift:shifts().map(z=>z.n),proc:XL_PROC,drink:[...new Set([...PRESET.map(x=>x[0]),...S.drinks.filter(d=>d.cafe===S.cafe).map(d=>d.name)])],sec:[...new Set(qcItems().map(x=>x.s))],roaster:[...new Set(items('bean').map(i=>i.roaster).filter(Boolean))].concat(items('bean').some(i=>i.roaster)?[]:['اكتب اسم المحمصة'])});
+const XL_BEAN={ref:"'البن'!$A$2:$A$300"},XL_MILK={ref:"'الحليب'!$A$2:$A$300"};
+
 async function saveFile(name,data){
   const dl=await window.claude?.use?.('downloads');
   if(!dl)return flash('التنزيل غير متاح هنا، افتح التطبيق في claude.ai');
@@ -1103,13 +1122,12 @@ const sheet=(rows,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=(w||ro
 const book=sheets=>{const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};for(const [n,rows,w] of sheets)XLSX.utils.book_append_sheet(wb,sheet(rows,w),n);return new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'}))};
 const H={bean:['اسم البن','الاستخدام','حجم الكيس (غرام)','السعر (ريال)','المحمصة'],milk:['نوع الحليب','حجم العبوة (مل)','السعر (ريال)'],drink:['اسم المشروب','البن المستخدم','البن (غرام)','الحليب المستخدم','الحليب (مل)','الكوب والغطاء (ريال)','إضافات (ريال)','سعر البيع (ريال)']};
 async function dlTemplate(){
-  try{await XLSXJS()}catch(e){return flash('تعذّر تحميل أداة الإكسل')}
   const B=items('bean'),M=items('milk'),D=S.drinks.filter(d=>d.cafe===S.cafe);
   const bean=B.length?B.map(i=>[i.name,i.use,i.size,i.price,i.roaster||'']):[['بلند البيت','مشروبات الحليب',1000,95],['إثيوبيا (مختص)','الإسبريسو الأسود',1000,160]];
   const milk=M.length?M.map(i=>[i.name,i.size,i.price]):[['كامل الدسم',1750,11],['الشوفان',1000,15]];
   const dr=D.length?D.map(d=>[d.name,iName(d.beanId),d.bean,iName(d.milkId),d.milk,d.pack,d.extra,d.price]):[['لاتيه','بلند البيت',18,'كامل الدسم',200,0.7,0,17],['إسبريسو','إثيوبيا (مختص)',18,'',0,0.3,0,9]];
-  const help=[['طريقة التعبئة'],['1. اكتب كل بن في صفحة البن: اسمه واستخدامه وحجم الكيس بالغرام وسعره بالريال.'],['   الاستخدامات: '+BUSE.join('، ')],['2. اكتب كل نوع حليب في صفحة الحليب مع حجم العبوة بالمل كما هو عندكم، وسعرها.'],['3. في صفحة المشروبات اكتب اسم البن والحليب كما كتبتهما بالضبط في الصفحتين السابقتين.'],['4. الأسطر الموجودة أمثلة، غيّرها أو احذفها. لا تغيّر عناوين الأعمدة ولا أسماء الصفحات.'],['5. ضريبة 15٪: اكتب نعم أو لا في صفحة الإعدادات.']];
-  saveFile('نموذج-بيانات-المقهى.xlsx',book([['تعليمات',help,[90]],['البن',[H.bean,...bean],[24,20,18,14]],['الحليب',[H.milk,...milk],[20,18,14]],['المشروبات',[H.drink,...dr],[20,22,12,20,12,18,14,16]],['الإعدادات',[['الإعداد','القيمة'],['أسعار البيع تشمل الضريبة 15٪',price().vat?'نعم':'لا']],[34,10]]]));
+  const help=[['طريقة التعبئة'],['1. اكتب كل بن في صفحة البن: اسمه واستخدامه وحجم الكيس بالغرام وسعره بالريال.'],['   الاستخدامات: '+BUSE.join('، ')],['2. اكتب كل نوع حليب في صفحة الحليب مع حجم العبوة بالمل كما هو عندكم، وسعرها.'],['3. في صفحة المشروبات اكتب اسم البن والحليب كما كتبتهما بالضبط في الصفحتين السابقتين.'],['4. الأسطر الموجودة أمثلة، غيّرها أو احذفها. لا تغيّر عناوين الأعمدة ولا أسماء الصفحات.'],['5. ضريبة 15٪: اختر نعم أو لا في صفحة الإعدادات.'],['الخانات اللي فيها سهم ▼ تختار منها من قائمة جاهزة.']];
+  try{saveFile('نموذج-بيانات-المقهى.xlsx',await bookX([['تعليمات',help,[90]],['البن',[H.bean,...bean],[24,20,18,14,20],{1:{list:'use'},4:{list:'roaster',soft:1}}],['الحليب',[H.milk,...milk],[20,18,14],{0:{list:'milk',soft:1}}],['المشروبات',[H.drink,...dr],[20,22,12,20,12,18,14,16],{0:{list:'drink',soft:1},1:XL_BEAN,3:XL_MILK}],['الإعدادات',[['الإعداد','القيمة'],['أسعار البيع تشمل الضريبة 15٪',price().vat?'نعم':'لا']],[34,10],{1:{list:'yes'}}]],xlLists()))}catch(e){flash('تعذّر تجهيز ملف الإكسل')}
 }
 async function readXls(f){
   try{await XLSXJS()}catch(e){return flash('تعذّر تحميل أداة الإكسل')}
