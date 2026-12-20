@@ -178,6 +178,16 @@
     me: function () {
       return Promise.resolve({ name: ME.name, email: ME.email });
     },
+    search: function (q) {
+      return fetch("/api/profiles/search", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ q: q || "" }),
+      }).then(function (r) {
+        return r.ok ? r.json() : [];
+      });
+    },
     profiles: function (ids) {
       return fetch("/api/profiles", {
         method: "POST",
