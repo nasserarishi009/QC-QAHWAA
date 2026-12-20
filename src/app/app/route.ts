@@ -19,7 +19,7 @@ const loadApp = async () => {
     /function useCode\(\)\{[\s\S]*?\n\}/,
     () => `function useCode(){
   const v=($('wc-c')?.value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!v)return flash('اكتب رمز الدعوة');
-  window.__qcJoin(v).then(r=>flash(r.msg||'')).catch(()=>flash('تعذّر التحقق من الرمز، حاول مرة أخرى'));
+  window.__qcJoin(v).then(r=>{flash(r.msg||'');if(r.ok){$('wc-c')?.blur();render()}}).catch(()=>flash('تعذّر التحقق من الرمز، حاول مرة أخرى'));
 }`,
   );
   cached = html;

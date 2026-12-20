@@ -52,6 +52,9 @@ export const GET = async (req: NextRequest) => {
     out.push(v ? { col: r.col, id: r.id, data: v } : { col: r.col, id: r.id, deleted: true });
   }
 
-  const scope = ctx.isOwner ? "owner" : `${ctx.role}|${[...ctx.activeCafes].sort().join(",")}`;
+  // طلب الانضمام المعلّق جزء من النطاق: عند كتابة الرمز يتغيّر، فيعيد المتصفح التحميل الكامل
+  // ويستلم اسم المقهى المطلوب (مستند المقهى نفسه لم يتغيّر فلا يأتي في التحميل الجزئي)
+  const pend = ctx.member && ctx.member.pending && typeof ctx.member.cafe === "string" ? ctx.member.cafe : "";
+  const scope = ctx.isOwner ? "owner" : `${ctx.role}|${[...ctx.activeCafes].sort().join(",")}|${pend}`;
   return NextResponse.json({ rows: out, cursor: last || null, scope });
 };

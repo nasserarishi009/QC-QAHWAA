@@ -21,6 +21,7 @@
   var cursor = null;
   var scope = null;
   var syncing = false;
+  var wantFull = false; // طلب تحميل كامل وصل أثناء مزامنة جارية
 
   function colMap(col) {
     return store[col] || (store[col] = new Map());
@@ -51,7 +52,14 @@
   }
 
   function sync(full) {
-    if (syncing) return Promise.resolve();
+    if (syncing) {
+      if (full) wantFull = true;
+      return Promise.resolve();
+    }
+    if (wantFull) {
+      full = true;
+      wantFull = false;
+    }
     syncing = true;
     var url = "/api/data/sync" + (!full && cursor ? "?since=" + encodeURIComponent(cursor) : "");
     return fetch(url, { credentials: "same-origin", cache: "no-store" })
