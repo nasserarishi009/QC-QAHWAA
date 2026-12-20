@@ -268,9 +268,9 @@ const SAMPLE={
  logs:[],quiz:[],reqs:[]};
 SAMPLE.recipes[1].notes='تقطير يدوي بثلاث صبات.';
 
-const COLS=['cafes','recipes','logs','quiz','reqs','prices','drinks','waste','items','qcl','qcruns','stock','maint','visits','fb','hand','photos','mlog','capa','rhist','staff','ready','sched','tpl','members','mquiz','cnote','launch','launchr','cup','water','alg','equip'];
+const COLS=['cafes','recipes','logs','quiz','reqs','prices','drinks','waste','items','qcl','qcruns','stock','maint','visits','fb','hand','photos','mlog','capa','rhist','staff','ready','sched','tpl','members','mquiz','cnote','launch','launchr','cup','water','alg','equip','prep'];
 const saveLocal=()=>ls.set('qc.local',Object.fromEntries(COLS.map(c=>[c,S[c]])));
-const S={cafes:[],recipes:[],logs:[],quiz:[],reqs:[],prices:[],drinks:[],waste:[],items:[],qcl:[],qcruns:[],stock:[],maint:[],visits:[],fb:[],hand:[],photos:[],mlog:[],capa:[],rhist:[],staff:[],ready:[],sched:[],tpl:[],members:[],mquiz:[],cnote:[],launch:[],launchr:[],cup:[],water:[],alg:[],equip:[],fbr:0,ops:'waste',rmonth:0,role:ls.get('qc.role','bar'),cafe:ls.get('qc.cafe',''),tab:ls.get('qc.tab','rec'),name:ls.get('qc.name',''),mode:'loading',lesson:null,lvl:ls.get('qc.lvl','basic'),cal:{recipe:'',taste:'ok'}};
+const S={cafes:[],recipes:[],logs:[],quiz:[],reqs:[],prices:[],drinks:[],waste:[],items:[],qcl:[],qcruns:[],stock:[],maint:[],visits:[],fb:[],hand:[],photos:[],mlog:[],capa:[],rhist:[],staff:[],ready:[],sched:[],tpl:[],members:[],mquiz:[],cnote:[],launch:[],launchr:[],cup:[],water:[],alg:[],equip:[],prep:[],fbr:0,ops:'waste',rmonth:0,role:ls.get('qc.role','bar'),cafe:ls.get('qc.cafe',''),tab:ls.get('qc.tab','rec'),name:ls.get('qc.name',''),mode:'loading',lesson:null,lvl:ls.get('qc.lvl','basic'),cal:{recipe:'',taste:'ok'}};
 let db=null;
 
 const tol=r=>cfgOf(S.cafes.find(c=>c.id===r.cafe)).tol[r.method]||{dose:0.5,out:10}; // تقدير: هامش السماح
@@ -543,7 +543,7 @@ const NEW_IC={users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-
 const GRP_COL={'نظرة عامة':'#2f5d8a','العمليات':'#9A4F1D','ضمان الجودة':'#2f7a3d','الفريق والتدريب':'#6b4fa0','الإدارة والتقارير':'#55606b'};
 const accOf=k=>{for(const [g,ids] of SIDE)if(ids.some(i=>i.replace('ops:','')===k))return GRP_COL[g];return '#9A4F1D'};
 const kpis=L=>`<div class="xks">${L.map(([l,v,s,t])=>`<div class="xk${t?' '+t:''}"><span>${esc(l)}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`).join('')}</div>`;
-const XP=()=>({now:()=>noteBanner()+vNow(),notes:vNotes,launch:vLaunch,cup:vCup,bench:vBench,water:vWater,alg:vAlg,equip:vEquip,roast:vRoast,health:vHealth,visits:vVisits,owner:vOwner,sched:vSched,skills:vSkills,pts:vPts,tpl:vTpl,set:vSet,users:vUsers});
+const XP=()=>({now:()=>noteBanner()+prepCard()+vNow(),notes:vNotes,launch:vLaunch,cup:vCup,bench:vBench,water:vWater,alg:vAlg,equip:vEquip,roast:vRoast,health:vHealth,visits:vVisits,owner:vOwner,sched:vSched,skills:vSkills,pts:vPts,tpl:vTpl,set:vSet,users:vUsers});
 const XPL=k=>['skills','pts','sched','notes'].includes(k)&&staffHidden()?lockedStaff:XP()[k];
 const xVis=id=>({notes:has('notes'),launch:S.role==='coach'||(has('launch')&&myLaunches().length>0),cup:has('cup'),bench:S.role!=='bar'&&has('bench')&&S.cafes.length>1,water:has('water'),alg:has('alg'),equip:has('maint'),roast:S.role!=='bar'&&has('cost'),now:true,health:S.role!=='bar',visits:S.role==='coach',owner:S.role!=='bar',sched:has('skills'),skills:has('skills'),pts:has('pts'),tpl:S.role==='coach',set:S.role!=='bar',users:S.role!=='bar'})[id];
 const withCafe=(id,f)=>{const k=S.cafe;S.cafe=id;try{return f()}finally{S.cafe=k}};
@@ -568,6 +568,7 @@ function vHealth(){
   let o=`<div class="card hcard"><div style="color:var(--ink)">${ring(h.score,140)}</div><div style="flex:1"><div class="mute">صحة المقهى هذا الأسبوع</div><div style="font-size:22px;font-weight:700">${h.score==null?'لا توجد بيانات كافية':h.score>=80?'ممتاز':h.score>=60?'مقبول ويحتاج متابعة':'يحتاج تدخل'}</div><div style="margin-top:4px">${arrow(h.score,p.score)} <span class="mute">مقارنة بالأسبوع الماضي (${p.score??'—'})</span></div></div></div>`;
   o+=`<div class="card"><h3>مكونات المؤشر</h3>${h.parts.map(([l,v,w])=>`<div class="hb" style="grid-template-columns:11em minmax(0,1fr) 3.5em"><span>${esc(l)} <span class="mute">(${w})</span></span><div class="bar"><i style="width:${Math.round(v*100)}%;background:${hCol(v*100)}"></i></div><b class="n">${Math.round(v*100)}٪</b></div>`).join('')||'<p class="mute">فعّل خدمات الجودة والمعايرة ليُحسب المؤشر.</p>'}<p class="note">الأوزان من 100: الجودة اليومية 30، المعايرة 25، المهام المتأخرة 20، الهدر 15، التدريب 10. الخدمة غير المفعّلة لا تُحسب ويُعاد توزيع وزنها.</p></div>`;
   o+=`<div class="card"><h3>آخر 4 أسابيع</h3><div class="spark">${hist.map((v,i)=>`<div><i style="height:${v??0}%;background:${hCol(v)}"></i><b>${v??'—'}</b><span>${i===3?'هذا الأسبوع':'قبل '+(3-i)}</span></div>`).join('')}</div></div>`;
+  o+=openCard();
   return o;
 }
 
@@ -687,7 +688,7 @@ function vOwner(){
   const c=cafeObj(),h=healthOf(S.cafe),p=healthOf(S.cafe,1),r=reportData(),dr=S.drinks.filter(d=>d.cafe===S.cafe),mg=dr.length?Math.round(dr.reduce((t,d)=>{const n=netPrice(d);return t+(n?100*(n-drinkCost(d))/n:0)},0)/dr.length):null;
   let o=`<div class="note" style="margin-top:0">هذه معاينة لما يراه صاحب المقهى بحساب قراءة فقط. لا يرى المهام اليومية ولا يعدّل شيئاً.</div>`;
   o+=`<div class="owner"><div class="row" style="gap:12px">${okLogo(c.brand?.logo)?`<img src="${esc(c.brand.logo)}" alt="" style="width:56px;height:56px;object-fit:contain;border-radius:12px;background:#fff">`:''}<div><div style="opacity:.8">ملخص صاحب المقهى</div><b style="font-size:24px">${esc(c.name||'')}</b></div></div><div class="row" style="gap:16px;margin-top:14px;align-items:center"><div style="color:#fff">${ring(h.score,110)}</div><div><div style="opacity:.8">صحة المقهى هذا الأسبوع</div><div style="font-size:18px">${arrow(h.score,p.score)||'—'}</div></div></div></div>`;
-  o+=kpis([['الهدر هذا الشهر',SAR(r.wTot),r.topR?.[0]&&r.topR[0]!=='undefined'?'أكبر سبب: '+esc(r.topR[0]):''],['متوسط هامش الربح',mg==null?'—':mg+'٪',dr.length+' مشروب'],['المعايرة ضمن الوصفة',r.okp==null?'—':r.okp+'٪',r.logs+' معايرة'],['مهام مفتوحة',openIssues(S.cafe).length,'','']]);
+  o+=kpis([['الهدر هذا الشهر',SAR(r.wTot),r.topR?.[0]&&r.topR[0]!=='undefined'?'أكبر سبب: '+esc(r.topR[0]):''],['متوسط هامش الربح',mg==null?'—':mg+'٪',dr.length+' مشروب'],['المعايرة ضمن الوصفة',r.okp==null?'—':r.okp+'٪',r.logs+' معايرة'],['مهام مفتوحة',openIssues(S.cafe).length,'',''],...((has('qc')||has('cal'))?[['الافتتاح في الوقت',(x=>x==null?'—':x+'٪')(openStats(S.cafe,...monthBounds(0)).pct),'هذا الشهر']]:[])]);
   if(S.cafes.length>1)o+=`<div class="card"><h3>الفروع</h3>${S.cafes.map(x=>{const v=healthOf(x.id).score;return `<div class="hb" style="grid-template-columns:9em minmax(0,1fr) 3em"><span>${esc(x.name)}</span><div class="bar"><i style="width:${v??0}%;background:${hCol(v)}"></i></div><b class="n">${v??'—'}</b></div>`}).join('')}</div>`;
   o+=`<div class="card"><h3>ما الذي يحتاجه المالك فعلاً؟</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.9"><li><b>رقم واحد يطمئنه:</b> صحة المقهى من 100 واتجاهها.</li><li><b>المال:</b> الهدر بالريال وهامش الربح، لأن هذا ما يهمه أكثر من التفاصيل.</li><li><b>الثبات:</b> نسبة المعايرة ضمن الوصفة، أي أن الطعم ثابت للزبون.</li><li><b>المخاطر:</b> عدد المهام المفتوحة والبنود الحرجة.</li><li><b>التقرير الشهري</b> يصله PDF بنهاية الشهر.</li></ol><p class="mute">ما لا يراه: أسماء الموظفين في المخالفات، والمحادثات، والإعدادات. هذا يحفظ دور المدير ويمنع التدخل اليومي.</p></div>`;
   return o;
@@ -733,6 +734,7 @@ function vSet(){
   const c=cafeObj(),g=cfgOf(),ed=canEdit();
   let h='';
   if(ed)h+=`<form class="card" id="stN"><h3>بيانات المقهى</h3><label for="st-n">اسم المقهى</label><input id="st-n" required value="${esc(c.name||'')}"><div class="row" style="margin-top:10px"><button class="btn">حفظ الاسم</button></div></form>`;
+  if(ed)h+=prepSet();
   if(S.role==='mgr'&&!ed)h+='<p class="note">المدرب لم يمنح المدير صلاحية تعديل بيانات هذا المقهى. يمكنك المشاهدة فقط.</p>';
   if(S.role==='coach')h+=`<div class="card"><h3>الصلاحيات</h3><label style="display:flex;gap:10px;align-items:center;color:inherit"><input type="checkbox" id="st-me" ${c.mgrEdit!==false?'checked':''} style="width:22px;height:22px;min-height:0"> <span><b>السماح لمدير الفرع بتعديل بيانات المقهى</b><br><span class="mute">الوصفات، بنود الجودة، الشفتات، الأسعار، الحدود، والاستيراد من إكسل.</span></span></label></div>`;
   h+=`<div class="card"><h3>البيانات من ملف إكسل</h3><p class="mute" style="margin-top:0">ملف واحد فيه كل بيانات المقهى: البن، الحليب، المشروبات، الوصفات، بنود الجودة، الشفتات، الموظفون، والإعدادات. نزّله معبأً ببيانات المقهى الحالية، عدّله، ثم ارفعه.</p><div class="row"><button class="btn" data-a="tpl">تنزيل ملف المقهى</button>${ed?'<label class="btn ghost" for="xlsIn" style="cursor:pointer">رفع الملف</label>':''}</div></div>`;
@@ -1055,7 +1057,8 @@ function reportData(){
   const dr=S.drinks.filter(d=>d.cafe===S.cafe).map(d=>{const n=netPrice(d);return n?100*(n-drinkCost(d))/n:0});
   const fbs=S.fb.filter(x=>x.cafe===S.cafe&&inRange(x.at,a,b)),fbNeg=fbs.filter(x=>x.reason!=='مدح وإشادة');const vis=S.visits.filter(x=>x.cafe===S.cafe&&inRange(x.at,a,b)).sort((x,y)=>y.at-x.at)[0];const vsc=vis?Math.round(100*vis.s.reduce((t,v)=>t+(+v||0),0)/(vis.s.length*5)):null;
   const qr=S.qcruns.filter(x=>x.cafe===S.cafe&&String(x.date).startsWith((d0=>d0.getFullYear()+'-'+String(d0.getMonth()+1).padStart(2,'0'))(new Date(a))));const qv=qr.flatMap(x=>Object.values(x.checks||{}));const qcp=qv.length?Math.round(100*qv.filter(v=>v==='ok').length/qv.length):null;
-  return {fbN:fbNeg.length,fbP:fbs.length-fbNeg.length,vsc,vis,qcDays:qr.length,qcp,label,cafe,logs:logs.length,okp,days,byR,wTot,wByK,topR,quizN:q.length,ppl,passRate:q.length?Math.round(100*passed/q.length):0,allPass,rq,avgM:dr.length?Math.round(dr.reduce((t,v)=>t+v,0)/dr.length):null};
+  const opS=openStats(S.cafe,a,b);
+  return {opS,fbN:fbNeg.length,fbP:fbs.length-fbNeg.length,vsc,vis,qcDays:qr.length,qcp,label,cafe,logs:logs.length,okp,days,byR,wTot,wByK,topR,quizN:q.length,ppl,passRate:q.length?Math.round(100*passed/q.length):0,allPass,rq,avgM:dr.length?Math.round(dr.reduce((t,v)=>t+v,0)/dr.length):null};
 }
 function vReport(){
   const r=reportData();
@@ -1071,6 +1074,7 @@ function vReport(){
   <h3 style="margin-top:14px">التدريب</h3>
   <p class="mute" style="margin-top:0">${r.ppl.length} موظف أدّوا ${r.quizN} اختبار هذا الشهر. طلبات تدريب من المدرب: ${r.rq.length}.</p>
   ${Object.entries(r.allPass).map(([p,set])=>`<div class="hb"><span>${esc(p)}</span><div class="bar"><i style="width:${100*set.size/LESSONS.length}%"></i></div><span class="n">${set.size} من ${LESSONS.length} دروس</span></div>`).join('')}
+  ${(has('qc')||has('cal'))&&r.opS.ok+r.opS.late+r.opS.not?`<h3 style="margin-top:14px">الالتزام بوقت الافتتاح</h3><p class="mute" style="margin-top:0">جاهز في الوقت ${r.opS.pct}٪ من الأيام: ${r.opS.ok} في الوقت، ${r.opS.late} متأخر، ${r.opS.not} لم يكتمل.</p>`:''}
   ${has('qc')?`<h3 style="margin-top:14px">الجودة اليومية</h3><p class="mute" style="margin-top:0">${r.qcDays} يوم مُعبّأ${r.qcp!==null?'، والبنود المطابقة '+r.qcp+'٪':''}.</p>`:''}
   ${has('visit')&&r.vis?`<h3 style="margin-top:14px">زيارة الجودة</h3><p class="mute" style="margin-top:0">${esc(r.vis.type)} بتاريخ <span dir="ltr">${esc(r.vis.date)}</span>: ${r.vsc}٪. نقاط التحسين: ${esc(r.vis.imp)}</p>`:''}
   ${has('fb')?`<h3 style="margin-top:14px">ملاحظات الزبائن</h3><p class="mute" style="margin-top:0">${r.fbN} ملاحظة سلبية و${r.fbP} إشادة.</p>`:''}
@@ -1188,7 +1192,7 @@ async function pdfReport(){
   saveFile(`تقرير-${r.cafe}-${r.label}.pdf`,pdf.output('arraybuffer'));
 }
 /* ---------- الخدمات لكل مقهى (يتحكم بها المدرب) ---------- */
-const MODS=[['ai','المساعد الذكي (إضافة مدفوعة)'],['pts','نقاط الفريق والشارات'],['skills','جواز المهارات وجدول الشفتات'],['cal','المعايرة'],['edu','التعليم والاختبارات'],['cert','شهادات المستوى'],['req','طلب التدريب'],['qc','الجودة اليومية'],['waste','الهدر'],['cost','تكلفة الكوب'],['report','التقرير الشهري'],['stock','مخزون البن'],['maint','صيانة المعدات'],['visit','زيارة الجودة'],['fb','ملاحظات الزبائن'],['hand','تسليم الشفت'],['mq','اختبار الشهر'],['notes','ملاحظات التوجيه'],['launch','إطلاق المشروبات الجديدة'],['cup','سجل تذوق البن'],['bench','المقارنة مع المقاهي'],['water','سجل جودة الماء'],['alg','المكونات والحساسية']];
+const MODS=[['ai','المساعد الذكي (إضافة مدفوعة)'],['pts','نقاط الفريق والشارات'],['skills','جواز المهارات وجدول الشفتات'],['cal','المعايرة'],['edu','التعليم والاختبارات'],['cert','شهادات المستوى'],['req','طلب التدريب'],['qc','الجودة اليومية'],['waste','الهدر'],['cost','تكلفة الكوب'],['report','التقرير الشهري'],['stock','مخزون البن'],['maint','صيانة المعدات'],['visit','زيارة الجودة'],['fb','ملاحظات الزبائن'],['hand','تسليم الشفت'],['mq','اختبار الشهر'],['notes','ملاحظات التوجيه'],['launch','إطلاق المشروبات الجديدة'],['cup','سجل تذوق البن'],['bench','المقارنة مع المقاهي'],['water','سجل جودة الماء'],['alg','المكونات والحساسية'],['prep','تجهيز قبل الذروة']];
 const cafeObj=()=>S.cafes.find(c=>c.id===S.cafe)||{};
 function modState(m,c){c=c||cafeObj();const x=c.mods?.[m];if(!c.mods)return m==='ai'?'off':'on';if(!x)return m==='ai'?'off':'on';if(x.st==='off')return 'off';if(x.st==='trial')return Date.now()<x.until?'trial':'expired';return 'on'}
 const has=m=>{const s=modState(m);return S.role==='coach'?s!=='off':s==='on'||s==='trial'};
@@ -1311,6 +1315,7 @@ function issuesFor(cafe){
           else if(c.v==='ok'&&cr&&lateOf(W,c)>0)out.push({key:`qcl_${rid}_${i}`,date:d,t:x.t,kind:'تأخير حرج',by:c.by,crit:true});});
       }
     }
+    if(has('qc'))for(let k=0;k<14;k++){const d=dayStr(now-k*D);if(d<OPEN_SINCE)break;const r=openOn(cafe,d);if(r.st==='late'||(r.st==='not'&&d!==td))out.push({key:`open_${cafe}_${d}`,date:d,t:r.st==='late'?'تأخر الجاهزية للافتتاح '+lateTxt(r.late):'لم يكتمل تجهيز الافتتاح',kind:'تأخر الافتتاح'})}
     if(has('maint'))for(const m of S.maint.filter(x=>x.cafe===cafe&&x.last)){const due=m.last+m.every*D;if(due<now)out.push({key:`mt_${m.id}_${dayStr(due)}`,date:dayStr(due),t:m.name,kind:'تأخير صيانة'})}
   }finally{S.cafe=keep}
   return out.map(x=>({...x,c:S.capa.find(c=>c.id===x.key)}));
@@ -1867,6 +1872,53 @@ document.addEventListener('submit',e=>{const f=e.target,id=f.id,v=x=>$(x).value.
   if(f.dataset.ln){e.preventDefault();needName(()=>{const l=S.launch.find(x=>x.id===f.dataset.ln);if(!l)return;let sc=0;(l.qs||[]).forEach((q,i)=>{const c=f.querySelector(`input[name="lq${i}"]:checked`);if(c&&+c.value===q.a)sc++});const tot=(l.qs||[]).length,pass=tot?sc===tot:true;
     store.put('launchr',{id:l.id+'_'+S.cafe+'_'+S.name,launch:l.id,cafe:S.cafe,name:S.name,read:Date.now(),score:sc,total:tot,pass,at:Date.now()});flash(pass?'ممتاز، نجحت ✓':`نتيجتك ${sc} من ${tot}، راجع الدرس وأعد المحاولة`)});return}
 });
+/* ---------- تجهيز قبل الذروة ---------- */
+const PEAK_DEF=[{n:'ذروة الصباح',from:'07:00',to:'09:00'},{n:'بريك الشركات',from:'11:00',to:'13:00'},{n:'بعد العصر',from:'15:30',to:'17:30'}];
+const PREP_DEF=['تعبئة الحليب في الثلاجة الأمامية','تعبئة الأكواب والأغطية والأكمام','تجهيز قهوة اليوم','تفريغ صندوق التفل','مسح البار وترتيب المحطة'];
+const prepCfg=c=>{const g=(c||cafeObj()).cfg||{};return {open:g.open||'07:00',peaks:g.peaks||PEAK_DEF,items:g.prep||PREP_DEF,lead:g.prepLead||30}};
+const prepDoc=i=>S.prep.find(x=>x.id===S.cafe+'_'+today()+'_'+i);
+function peakNow(){const c=prepCfg(),n=nowMin();return c.peaks.map((p,i)=>({...p,i,f:mins(p.from),t:mins(p.to)})).find(p=>p.f!=null&&n>=p.f-c.lead&&n<(p.t!=null&&p.t>p.f?p.t:p.f+60))}
+function prepCard(){
+  if(!has('prep')||!S.cafes.length)return '';const c=prepCfg(),n=nowMin(),p=peakNow();let h='';
+  if(p){const d=prepDoc(p.i)||{checks:{}},done=c.items.filter((_,j)=>d.checks?.[j]).length,left=p.f-n;
+    h+=`<div class="card" style="border-inline-start:4px solid ${done===c.items.length?'var(--ok)':'var(--warn)'}"><div class="row sp"><h3 style="margin:0">⏱ تجهيز ${esc(p.n)}</h3><b class="n">${done}/${c.items.length}</b></div><div class="mute">${left>0?'تبدأ الذروة بعد '+left+' دقيقة':'الذروة الآن'} · <span dir="ltr">${esc(p.from)}–${esc(p.to||'')}</span></div>
+    ${c.items.map((t,j)=>{const x=d.checks?.[j];return `<div class="log" style="grid-template-columns:minmax(0,1fr) auto"><div><span>${esc(t)}</span>${x?`<div class="mute">${esc(nm(x.by))} · ${hm(x.at)}</div>`:''}</div><button class="btn ${x?'':'ghost'}" style="min-height:40px;padding:6px 12px;${x?'background:var(--ok)':''}" data-a="prepT" data-id="${p.i}:${j}">${x?'تم ✓':'تم'}</button></div>`}).join('')}</div>`}
+  if(S.role!=='bar'){const rows=c.peaks.map((q,i)=>{const f=mins(q.from),d=prepDoc(i),k=d?c.items.filter((_,j)=>d.checks?.[j]).length:0,st=f==null?'':n<f-c.lead?'لم يحن وقتها':k===c.items.length?'مكتمل':n<f?'جاري':'ناقص '+(c.items.length-k);
+      return `<div class="hb" style="grid-template-columns:minmax(0,1fr) auto auto;gap:10px"><span>${esc(q.n)} <span class="mute" dir="ltr">${esc(q.from)}</span></span><span class="n">${k}/${c.items.length}</span><b style="color:${st==='مكتمل'?'var(--ok)':st.startsWith('ناقص')?'var(--bad)':'inherit'}">${st}</b></div>`}).join('');
+    h+=`<div class="card"><div class="row sp"><h3 style="margin:0">تجهيز الذروات اليوم</h3><span class="mute">الافتتاح <span dir="ltr">${esc(c.open)}</span></span></div>${rows}<p class="note">تظهر قائمة التجهيز للموظفين قبل كل ذروة بـ ${c.lead} دقيقة. عدّل الأوقات والبنود من الإعدادات والبيانات.</p></div>`}
+  return h}
+function prepSet(){const c=prepCfg(),P=[...c.peaks,{n:'',from:'',to:''}];
+  return `<form class="card kf" id="ppF"><h3>أوقات الافتتاح والذروة</h3><div class="g2"><div><label for="pp-o">وقت الافتتاح</label><input id="pp-o" type="time" dir="ltr" value="${esc(c.open)}"></div><div><label for="pp-l">يظهر التجهيز قبل الذروة بـ (دقيقة)</label><input id="pp-l" inputmode="numeric" value="${c.lead}"></div></div>
+  ${P.map((q,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1.4fr) 1fr 1fr;gap:6px;align-items:end"><div><label for="pp-n${i}">الذروة</label><input id="pp-n${i}" value="${esc(q.n)}" placeholder="${i===c.peaks.length?'ذروة إضافية (اختياري)':''}"></div><div><label for="pp-f${i}">من</label><input id="pp-f${i}" type="time" dir="ltr" value="${esc(q.from)}"></div><div><label for="pp-t${i}">إلى</label><input id="pp-t${i}" type="time" dir="ltr" value="${esc(q.to)}"></div></div>`).join('')}
+  <label for="pp-i">بنود التجهيز (كل بند في سطر)</label><textarea id="pp-i" rows="5">${esc(c.items.join('\n'))}</textarea><button class="btn" style="margin-top:10px">احفظ</button><p class="note">اترك اسم الذروة فارغاً لحذفها.</p></form>`}
+XA.prepT=id=>{const [i,j]=id.split(':').map(Number);needName(()=>{const k=S.cafe+'_'+today()+'_'+i,d=S.prep.find(x=>x.id===k)||{id:k,cafe:S.cafe,date:today(),peak:i,checks:{}},ch={...(d.checks||{})};if(ch[j])delete ch[j];else ch[j]={by:S.name,at:Date.now()};store.put('prep',{...d,checks:ch,at:Date.now()})})};
+document.addEventListener('submit',e=>{if(e.target.id!=='ppF')return;e.preventDefault();const v=x=>$(x).value.trim();const n=prepCfg().peaks.length+1,peaks=[];for(let i=0;i<n;i++){const q={n:v('pp-n'+i),from:$('pp-f'+i).value,to:$('pp-t'+i).value};if(q.n&&q.from)peaks.push(q)}
+  const items=$('pp-i').value.split('\n').map(x=>x.trim()).filter(Boolean);saveCfg({open:$('pp-o').value||'07:00',prepLead:Math.max(5,Math.min(120,num(v('pp-l'))||30)),peaks,prep:items.length?items:PREP_DEF});flash('حُفظت أوقات الذروة')});
+/* ---------- الالتزام بوقت الافتتاح ---------- */
+const OPEN_SINCE='2026-12-20';
+function openOn(cid,d){return withCafe(cid,()=>{
+  if(!has('qc')&&!has('cal'))return {st:'na'};
+  const op=mins(prepCfg().open)||420,run=S.qcruns.find(r=>r.id===cid+'_'+d),t0=new Date(d+'T00:00:00').getTime(),t1=t0+864e5;
+  const crit=qcItems().map((x,i)=>[x,i]).filter(([x])=>{if(!x.crit)return false;const f=mins(itemWin(x).from);return f==null||f<=op});
+  const L=S.logs.filter(l=>l.cafe===cid&&l.at>=t0&&l.at<t1),tz=S.ready.find(r=>r.id===cid+'_'+d)?.taste;
+  if(!run&&!L.length&&!tz)return {st:d===today()&&nowMin()<op?'wait':'none'};
+  const T=[];let miss=0;
+  if(has('qc'))for(const [x,i] of crit){const c=cv(run?.checks?.[i]);if(c.v==='ok'&&c.at)T.push(c.at);else miss++}
+  if(has('cal')){const ok=L.filter(l=>l.st==='ok').sort((a,b)=>a.at-b.at)[0];if(ok)T.push(ok.at);else miss++}
+  if(tz?.at)T.push(tz.at);else miss++;
+  if(miss)return {st:d===today()&&nowMin()<op+60?'wait':'not'};
+  const at=Math.max(...T),dt=new Date(at),m=dt.getHours()*60+dt.getMinutes()-op;
+  return {st:m<=0?'ok':'late',late:Math.max(0,m),at};
+})}
+const OPN={ok:['في الوقت','ok'],late:['متأخر','warn'],not:['لم يكتمل','bad'],wait:['اليوم، لم يحن الحكم','line'],none:['لا بيانات','line'],na:['—','line']};
+function openStats(cid,a,b){const out={ok:0,late:0,not:0,days:[]};for(let t=a;t<Math.min(b,Date.now()+1);t+=864e5){const d=dayStr(t);if(d<OPEN_SINCE)continue;const r=openOn(cid,d);out.days.push([d,r]);if(r.st in out)out[r.st]++}
+  const n=out.ok+out.late+out.not;out.pct=n?Math.round(100*out.ok/n):null;return out}
+function openCard(){
+  if(!has('qc')&&!has('cal'))return '';const op=prepCfg().open,[a,b]=monthBounds(0),M=openStats(S.cafe,a,b),W=openStats(S.cafe,Date.now()-13*864e5,Date.now()+1);
+  return `<div class="card"><div class="row sp"><h3 style="margin:0">الالتزام بوقت الافتتاح</h3><span class="mute">الافتتاح <span dir="ltr">${esc(op)}</span></span></div>
+  ${kpis([['في الوقت هذا الشهر',M.pct==null?'—':M.pct+'٪','',M.pct==null?'':M.pct>=90?'ok':M.pct>=70?'':'bad'],['أيام متأخرة',M.late,'',M.late?'warn':''],['لم يكتمل',M.not,'',M.not?'bad':'']])}
+  ${W.days.slice().reverse().map(([d,r])=>`<div class="hb" style="grid-template-columns:minmax(0,1fr) auto"><span><span class="dot ${OPN[r.st][1]}"></span> <span dir="ltr">${esc(d)}</span></span><b style="color:var(--${OPN[r.st][1]==='line'?'mute':OPN[r.st][1]})">${OPN[r.st][0]}${r.st==='late'?' '+lateTxt(r.late):''}${r.at?' · جاهز '+hm(r.at):''}</b></div>`).join('')||'<p class="mute">يبدأ الحساب من اليوم.</p>'}
+  <p class="note">الجاهزية = البنود الحرجة قبل الافتتاح + معايرة ضمن الوصفة + تذوق المدير لأول شوت. وقت الجاهزية هو وقت آخر واحد منها.</p></div>`}
 Object.assign(PAGE,{notes:['ملاحظات التوجيه','ملاحظات المدير لكل موظف، والموظف يؤكد الاطلاع'],launch:['إطلاق المشروبات الجديدة','وصفة ودرس وسؤالان تصل لعدة مقاهٍ دفعة واحدة'],cup:['سجل تذوق البن','تقييم كل بن جديد من 1 إلى 5 مربوطاً بالوصفة'],bench:['المقارنة مع المقاهي','مقهاك مقابل متوسط المقاهي بدون أسماء'],water:['جودة الماء','فحص أسبوعي للأملاح والعسر وتغيير الفلتر'],alg:['المكونات والحساسية','مكونات كل مشروب ومسببات الحساسية وبدائل الحليب'],equip:['دليل الأعطال','الفني والضمان وما يُجرَّب قبل الاتصال'],roast:['التكلفة حسب المحمصة','سعر الكيلو والشوت لكل محمصة وسجل الأسعار']});
 Object.assign(NEW_IC,{notes:'<path d="M5 4h14v12H9l-4 4z"/><path d="M9 9h6M9 12h4"/>',launch:'<path d="M12 3c3 2 5 6 5 10l-5 3-5-3c0-4 2-8 5-10z"/><circle cx="12" cy="10" r="1.5"/><path d="M9 18l-2 3M15 18l2 3"/>',cup:'<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/>',bench:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',water:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',alg:'<circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16v.5"/>',equip:'<path d="M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9a4 4 0 0 0-2-2z"/><path d="M4 4l4 4"/>',roast:'<circle cx="12" cy="12" r="8"/><path d="M9 8c3 2 3 6 0 8M15 8c-3 2-3 6 0 8"/>'});
 document.addEventListener('submit',e=>{
