@@ -817,7 +817,7 @@ const XA={
   tplSave:id=>tplSave(id),tplUse:id=>tplUse(id),
   tplDel:(id,b)=>{if(b.dataset.sure)store.del('tpl',id);else{b.dataset.sure=1;b.textContent='تأكيد الحذف'}},
   rHist:id=>rHist(id),rRestore:id=>rRestore(id),
-  usEdit:id=>usEdit(id),usFind:()=>usFind(),
+  usEdit:id=>usEdit(id),usFind:()=>usFind(),accRe:()=>loadAll(true),
   usOk:id=>{const m=S.members.find(x=>x.id===id);if(m)store.put('members',{id,name:m.name||AU.prof[id]?.name||'',role:m.role||'bar',cafes:[m.cafe],at:m.at,by:AU.me})},
   cdNew:(id,b)=>{const c=S.cafes.find(x=>x.id===id);if(c)store.put('cafes',{...c,codes:{...(c.codes||{}),[b.dataset.k]:newCode()}})},
   cdCopy:id=>{navigator.clipboard?.writeText(id).then(()=>flash('نُسخ الرمز'),()=>flash(id))},usDel:(id,b)=>{if(b.dataset.sure){store.del('members',id);$('dlg').close()}else{b.dataset.sure=1;b.textContent='تأكيد الإزالة'}}
@@ -875,7 +875,8 @@ function vUsers(){
   else{const hid=myCafes().filter(c=>!c.shareStaff);if(hid.length)h+=`<p class="note">🔒 موظفو ${esc(hid.map(c=>c.name).join('، '))} مخفيون عنك حتى يسمح المدير.</p>`}
   h+=`<div class="card"><h3>رموز الدعوة</h3><div class="scroll"><table><thead><tr><th>المقهى</th>${coachV?'<th>رمز المدير</th>':''}<th>رمز الموظفين</th></tr></thead><tbody>${myCafes().map(c=>`<tr><td><b>${esc(c.name)}</b></td>${coachV?`<td>${codeBox(c,'mgr')}</td>`:''}<td>${codeBox(c,'bar')}</td></tr>`).join('')}</tbody></table></div><p class="note">"رمز جديد" يُبطل القديم فوراً، استخدمه إذا انتشر الرمز.</p></div>`;
   if(P.length)h+=`<div class="card" style="border-top:4px solid var(--bad)"><h3>بانتظار التفعيل</h3>${P.map(m=>`<div class="log" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(pName(m.id))}</b><div class="mute" dir="ltr" style="text-align:end">${esc(pMail(m.id))}</div><div class="mute">${m.cafe?'طلب موظف في '+esc(S.cafes.find(c=>c.id===m.cafe)?.name||'')+' · ':''}${ago(m.at)}</div></div><div class="row" style="gap:6px">${!coachV&&m.cafe&&m.role?`<button class="btn" data-a="usOk" data-id="${esc(m.id)}">وافق</button>`:''}<button class="btn ghost" data-a="usEdit" data-id="${esc(m.id)}">${m.cafe?'تعديل':'حدّد الدور'}</button></div></div>`).join('')}</div>`;
-  if(coachV)h+=`<div class="card"><h3>ابحث بالإيميل أو الاسم</h3><div class="row" style="flex-wrap:nowrap"><input id="us-q" placeholder="name@example.com" dir="ltr" style="flex:1"><button class="btn" data-a="usFind">بحث</button></div><div id="us-r"></div><p class="note">يظهر فقط من شاركت معه رابط التطبيق.</p></div>`;
+  if(coachV&&AU.u?.all)h+=allAccCard();
+  if(coachV)h+=`<div class="card"><h3>ابحث بالإيميل أو الاسم</h3><div class="row" style="flex-wrap:nowrap"><input id="us-q" placeholder="name@example.com" dir="ltr" style="flex:1"><button class="btn" data-a="usFind">بحث</button></div><div id="us-r"></div><p class="note">يظهر كل من سجّل حساباً في الموقع.</p></div>`;
   h+=`<div class="card"><h3>المستخدمون المفعّلون</h3>${M.length?`<div class="scroll"><table><thead><tr><th>الاسم</th><th>الإيميل</th><th>الدور</th><th>المقاهي</th><th></th></tr></thead><tbody>${M.map(m=>`<tr><td><b>${esc(pName(m.id))}</b></td><td dir="ltr">${esc(pMail(m.id))}</td><td><span class="tag">${ROLES[m.role]||''}</span></td><td>${esc(cn(m))}</td><td><button class="btn ghost" style="min-height:34px;padding:2px 10px" data-a="usEdit" data-id="${esc(m.id)}">تعديل</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">لا يوجد مستخدمون بعد.</p>'}</div>`;
   return h+(coachV?'<p class="note">أنت صاحب التطبيق، فتبقى مدرباً دائماً، وتقدر تعاين واجهة المدير والموظف من الأزرار أعلى الصفحة.</p>':'');
 }
@@ -887,13 +888,30 @@ function usEdit(id){
   <label>المقاهي</label>${S.cafes.map((c,j)=>`<label style="display:${myCafes().includes(c)?'flex':'none'};gap:8px;align-items:center;color:inherit;margin:6px 0"><input type="checkbox" id="us-c${j}" ${(m.cafes||[m.cafe]).includes(c.id)?'checked':''} style="width:22px;height:22px;min-height:0"> ${esc(c.name)}</label>`).join('')||'<p class="mute">أضف مقهى أولاً.</p>'}
   <div class="row" style="margin-top:14px"><button class="btn">احفظ وفعّل</button><button type="button" class="btn ghost" data-a="close">إلغاء</button>${S.members.some(x=>x.id===id)?`<button type="button" class="btn ghost" style="margin-inline-start:auto;color:var(--bad);border-color:var(--bad)" data-a="usDel" data-id="${esc(id)}">إزالة</button>`:''}</div></form>`;
   g.showModal();
-  $('usF').onsubmit=e=>{e.preventDefault();const cafes=S.cafes.filter((c,j)=>$('us-c'+j).checked).map(c=>c.id);if(!cafes.length)return flash('اختر مقهى واحداً على الأقل');store.put('members',{id,name:$('us-n').value.trim(),role:S.role==='coach'?$('us-ro').value:'bar',cafes,at:m.at||Date.now(),by:AU.me});g.close();flash('فُعّل المستخدم')};
+  $('usF').onsubmit=e=>{e.preventDefault();const cafes=S.cafes.filter((c,j)=>$('us-c'+j).checked).map(c=>c.id);if(!cafes.length)return flash('اختر مقهى واحداً على الأقل');store.put('members',{id,name:$('us-n').value.trim(),role:S.role==='coach'?$('us-ro').value:'bar',cafes,at:m.at||Date.now(),by:AU.me});g.close();flash('فُعّل المستخدم');if(AU.all)setTimeout(()=>loadAll(true),1500)};
 }
+/* كل الحسابات المسجلة (للمدرب) */
+AU.all=null;AU.allQ='';AU.allLoading=false;
+function loadAll(force){if(!AU.u?.all||AU.allLoading||(AU.all&&!force))return;AU.allLoading=true;AU.u.all().then(r=>{AU.all=Array.isArray(r)?r:[];for(const x of AU.all)AU.prof[x.id]={...(AU.prof[x.id]||{}),name:x.name,email:x.email}}).catch(()=>{AU.all=AU.all||[]}).finally(()=>{AU.allLoading=false;render()})}
+function allAccCard(){
+  loadAll();setTimeout(accFilter,0);
+  if(!AU.all)return '<div class="card"><h3>كل الحسابات المسجلة</h3><p class="mute">جارٍ التحميل…</p></div>';
+  const cname=id=>S.cafes.find(c=>c.id===id)?.name||'—';
+  const st=x=>x.owner?'المدرب':x.pending?(x.cafes.length?'طلب موظف بانتظار المدير':'بدون رمز، بانتظارك'):(ROLES[x.role]||'—');
+  const cf=AU.allC||'',L=AU.all;
+  const opts=`<option value="">كل المقاهي</option><option value="none"${cf==='none'?' selected':''}>بدون مقهى</option>`+S.cafes.map(c=>`<option value="${esc(c.id)}"${cf===c.id?' selected':''}>${esc(c.name)}</option>`).join('');
+  return `<div class="card"><h3>كل الحسابات المسجلة (${AU.all.length})</h3><p class="mute">كل إيميل سجّل في الموقع، ودوره، والمقهى المرتبط به.</p>
+  <div class="row" style="gap:8px;margin-bottom:8px"><input id="acc-q" class="kf" placeholder="ابحث بالإيميل أو الاسم" dir="ltr" value="${esc(AU.allQ)}" style="flex:1;min-width:180px"><select id="acc-c" class="kf" style="width:auto">${opts}</select><button type="button" class="btn ghost" data-a="accRe">تحديث</button></div>
+  <div class="scroll"><table><thead><tr><th>الإيميل</th><th>الاسم</th><th>الحالة / الدور</th><th>المقهى</th><th>تاريخ التسجيل</th><th></th></tr></thead><tbody id="acc-b">${L.map(x=>`<tr data-k="${esc((x.email+' '+x.name).toLowerCase())}" data-c="${esc(x.cafes.join(' ')||'none')}"><td dir="ltr">${esc(x.email)}</td><td>${esc(x.name)}</td><td><span class="tag">${esc(st(x))}</span></td><td>${esc(x.cafes.map(cname).join('، ')||'—')}</td><td>${esc(String(x.at||'').slice(0,10))}</td><td>${x.owner?'':`<button class="btn ghost" style="min-height:34px;padding:2px 10px" data-a="usEdit" data-id="${esc(x.id)}">${x.pending&&!x.cafes.length?'فعّل':'تعديل'}</button>`}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">لا يوجد حسابات بعد.</td></tr>'}</tbody></table></div><p class="mute" id="acc-n"></p></div>`;
+}
+function accFilter(){const b=$('acc-b');if(!b)return;const q=(AU.allQ||'').trim().toLowerCase(),cf=AU.allC||'';let n=0;b.querySelectorAll('tr[data-k]').forEach(r=>{const ok=(!q||r.dataset.k.includes(q))&&(!cf||r.dataset.c.split(' ').includes(cf));r.style.display=ok?'':'none';if(ok)n++});const t=$('acc-n');if(t)t.textContent=(q||cf)?'النتائج: '+n:''}
+document.addEventListener('input',e=>{if(e.target?.id==='acc-q'){AU.allQ=e.target.value;accFilter()}});
+document.addEventListener('change',e=>{if(e.target?.id==='acc-c'){AU.allC=e.target.value;accFilter()}});
 async function usFind(){
   const q=$('us-q')?.value.trim()||'',box=$('us-r');if(!AU.u||!box)return;
   let hits=[];try{hits=await AU.u.search(q)||[]}catch(e){}
   for(const x of hits)AU.prof[x.id]={...(AU.prof[x.id]||{}),...x};
-  box.innerHTML=hits.length?hits.slice(0,10).map(x=>`<div class="log" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(x.name||'')}</b><div class="mute" dir="ltr" style="text-align:end">${esc(x.email||'')}</div></div><button class="btn ghost" data-a="usEdit" data-id="${esc(x.id)}">${S.members.some(m=>m.id===x.id&&!m.pending)?'تعديل':'أضف'}</button></div>`).join(''):'<p class="mute">لم أجد أحداً. تأكد أنك شاركت الرابط مع هذا الإيميل.</p>';
+  box.innerHTML=hits.length?hits.slice(0,10).map(x=>`<div class="log" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(x.name||'')}</b><div class="mute" dir="ltr" style="text-align:end">${esc(x.email||'')}</div></div><button class="btn ghost" data-a="usEdit" data-id="${esc(x.id)}">${S.members.some(m=>m.id===x.id&&!m.pending)?'تعديل':'أضف'}</button></div>`).join(''):'<p class="mute">لم أجد أحداً بهذا الإيميل أو الاسم. تأكد أن الشخص سجّل حساباً في الموقع.</p>';
 }
 
 /* ---------- مساعد القهوة ---------- */
