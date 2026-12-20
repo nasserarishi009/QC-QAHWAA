@@ -186,6 +186,11 @@
     me: function () {
       return Promise.resolve({ name: ME.name, email: ME.email });
     },
+    all: function () {
+      return fetch("/api/profiles/all", { credentials: "same-origin", cache: "no-store" }).then(function (r) {
+        return r.ok ? r.json() : [];
+      });
+    },
     search: function (q) {
       return fetch("/api/profiles/search", {
         method: "POST",
