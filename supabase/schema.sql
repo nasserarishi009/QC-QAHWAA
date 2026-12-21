@@ -105,3 +105,12 @@ alter table public.payments enable row level security;
 insert into storage.buckets (id, name, public)
 values ('photos', 'photos', false)
 on conflict (id) do nothing;
+
+-- ---------- صلاحيات مفتاح الخادم ----------
+-- Restore table access for the server key (Supabase no longer grants it automatically)
+grant usage on schema public to anon, authenticated, service_role;
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
+grant select on public.profiles to authenticated;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;

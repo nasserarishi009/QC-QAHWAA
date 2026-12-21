@@ -63,7 +63,15 @@ export const POST = async (req: NextRequest) => {
   });
   if (!upstream.ok || !upstream.body) {
     const status = upstream.status === 429 ? 429 : 502;
-    return NextResponse.json({ error: status === 429 ? "rate_limited" : "upstream" }, { status });
+    let detail = "";
+    try {
+      const j = (await upstream.json()) as { error?: { type?: string; message?: string } };
+      detail = `${upstream.status} ${j.error?.type || ""}: ${j.error?.message || ""}`.slice(0, 300);
+    } catch {
+      detail = String(upstream.status);
+    }
+    console.error("anthropic upstream error", detail);
+    return NextResponse.json({ error: status === 429 ? "rate_limited" : "upstream", detail }, { status });
   }
 
   // نحوّل أحداث SSE من Anthropic إلى نص خام

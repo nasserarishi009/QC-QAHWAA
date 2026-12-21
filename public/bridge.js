@@ -126,7 +126,7 @@
           .then(function (j) {
             // نعيد البيانات من الخادم حتى يرجع العرض لحالته الصحيحة
             sync(true);
-            var err = new Error(j.error || "save failed");
+            var err = new Error((j.error || "save failed") + " " + r.status);
             throw err;
           });
       }
