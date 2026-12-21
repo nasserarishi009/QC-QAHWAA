@@ -351,7 +351,7 @@ const ST={ok:'ضمن الوصفة',warn:'قريب، يحتاج تعديل',bad:'
 
 /* ---------- تخزين ---------- */
 const store={
-  async put(col,obj){ if(db){try{await db.doc(col+'/'+obj.id).set(obj)}catch(e){flash('تعذّر الحفظ، حاول مرة أخرى')}} else {const a=S[col],i=a.findIndex(x=>x.id===obj.id);i<0?a.push(obj):a[i]=obj;saveLocal();render()} },
+  async put(col,obj){ if(db){try{await db.doc(col+'/'+obj.id).set(obj)}catch(e){console.warn('save failed',col,e);flash('تعذّر الحفظ، حاول مرة أخرى'+(e&&e.message&&e.message!=='save failed'?' ('+e.message+')':''))}} else {const a=S[col],i=a.findIndex(x=>x.id===obj.id);i<0?a.push(obj):a[i]=obj;saveLocal();render()} },
   async del(col,id){ if(db){try{await db.doc(col+'/'+id).delete()}catch(e){flash('تعذّر الحذف')}} else {S[col]=S[col].filter(x=>x.id!==id);saveLocal();render()} }
 };
 let flashT;
@@ -988,7 +988,9 @@ function aiSys(){
 - المعايرة: إذا كان الزمن أسرع من الوصفة أو الطعم حامض وخفيف فنعّم الطحنة، وإذا كان أبطأ أو الطعم مر وجاف فخشّنها. غيّر متغيراً واحداً في كل مرة ثم تذوّق وسجّل في قسم المعايرة.
 - الموظف يرجع لمدير الفرع في أي مشكلة لا تُحل، والمدير وحده يطلب تدريباً من قسم «طلب تدريب». لا تذكر اسم أي مدرب.
 - أجب باختصار، وبخطوات مرقمة عند الحاجة، بنص عادي بلا جداول ولا عناوين. استخدم **النص العريض** للكلمات المهمة فقط.
-- إذا كان السؤال خارج القهوة وعمل المقهى فاعتذر بلطف. وإذا لم تكن متأكداً فقل ذلك ولا تخمّن أرقاماً.
+- أجب عن أي سؤال في القهوة المختصة وعمل البار (البن، المعالجة، التحميص، الإسبريسو، الفلتر، الحليب، الأجهزة، التذوق، الجودة) من معرفتك العامة أيضاً، مع تقديم منهج المدرب ووصفات المقهى عليها.
+- اكتب المصطلحات العلمية بالطريقة الإنجليزية بحروف عربية كما في المنهج (شوت، ريشيو، قروب هيد، إكستراكشن، دوز، يلد، تامب، تشانلنق، كبنق).
+${LANG==='en'?'- The user has the app in English: answer in clear, simple English.\n':''}- إذا كان السؤال خارج القهوة وعمل المقهى فاعتذر بلطف. وإذا لم تكن متأكداً فقل ذلك ولا تخمّن أرقاماً.
 
 طرق التحضير في التطبيق: ${Object.values(METHODS).join('، ')}.
 
@@ -1022,7 +1024,7 @@ async function aiAsk(q){
   try{
     const r=await SAMPLE_FN(msgs,{cache:false,onText:({text})=>{out.content=text||'…';const el=$('aiLast');if(el)el.innerHTML=aiFmt(out.content)}});
     out.content=r.text||'لم أستطع الإجابة، حاول مرة أخرى.';
-  }catch(e){out.content=e?.code==='rate_limited'?'وصلت لحد الاستخدام مؤقتاً، حاول بعد قليل.':e?.code==='not_granted'?'لم يُسمح للمساعد بالعمل في هذا العرض.':'تعذّر الاتصال بالمساعد، حاول مرة أخرى.'}
+  }catch(e){out.content=e?.code==='rate_limited'?'وصلت لحد الاستخدام مؤقتاً، حاول بعد قليل.':e?.message==='not_configured'?'المساعد لم يُفعّل على الخادم بعد (ينقصه مفتاح التشغيل).':e?.code==='not_granted'?'خدمة المساعد غير مفعّلة لهذا المقهى. اطلب من المدرب تفعيلها.':'تعذّر الاتصال بالمساعد، حاول مرة أخرى.'}
   S.aiBusy=false;S.chat[k]=L.slice(-40);ls.set('qc.chat',S.chat);render();setTimeout(()=>$('aiT')?.focus(),0);
 }
 function closeSide(){$('side').classList.remove('open');$('sideBg').hidden=true}
