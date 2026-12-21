@@ -351,7 +351,7 @@ const ST={ok:'ضمن الوصفة',warn:'قريب، يحتاج تعديل',bad:'
 
 /* ---------- تخزين ---------- */
 const store={
-  async put(col,obj){ if(db){try{await db.doc(col+'/'+obj.id).set(obj)}catch(e){flash('تعذّر الحفظ، حاول مرة أخرى')}} else {const a=S[col],i=a.findIndex(x=>x.id===obj.id);i<0?a.push(obj):a[i]=obj;saveLocal();render()} },
+  async put(col,obj){ if(db){try{await db.doc(col+'/'+obj.id).set(obj)}catch(e){console.warn('save failed',col,e);flash('تعذّر الحفظ، حاول مرة أخرى'+(e&&e.message&&e.message!=='save failed'?' ('+e.message+')':''))}} else {const a=S[col],i=a.findIndex(x=>x.id===obj.id);i<0?a.push(obj):a[i]=obj;saveLocal();render()} },
   async del(col,id){ if(db){try{await db.doc(col+'/'+id).delete()}catch(e){flash('تعذّر الحذف')}} else {S[col]=S[col].filter(x=>x.id!==id);saveLocal();render()} }
 };
 let flashT;
