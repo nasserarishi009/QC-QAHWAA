@@ -232,7 +232,7 @@
       method: "POST",
       credentials: "same-origin",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ messages: messages, cafe: currentCafe() }),
+      body: JSON.stringify({ messages: messages, cafe: opts.cafe || currentCafe() }),
     }).then(function (r) {
       if (!r.ok || !r.body) {
         return r

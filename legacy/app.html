@@ -398,6 +398,7 @@ let pend=false;const busy=()=>{const a=document.activeElement;return !!(a&&a.clo
 let _rq=0;function renderSoon(){if(_rq)return;_rq=requestAnimationFrame(()=>{_rq=0;render()})}
 let _lastTab='';
 function render(){
+  if(S.cafe&&ls.get('qc.cafe','')!==S.cafe)ls.set('qc.cafe',S.cafe);
   if(_rq){cancelAnimationFrame(_rq);_rq=0}
   if(S.mode!=='loading'&&busy()){pend=true;return}
   applyAuth();
@@ -1032,7 +1033,7 @@ async function aiAsk(q){
   const msgs=hist.map((m,i)=>({role:m.role,content:i===0?aiSys()+'\n\n---\nسؤال المستخدم:\n'+m.content:m.content}));
   const out=L[L.length-1];
   try{
-    const r=await SAMPLE_FN(msgs,{cache:false,onText:({text})=>{out.content=text||'…';const el=$('aiLast');if(el)el.innerHTML=aiFmt(out.content)}});
+    const r=await SAMPLE_FN(msgs,{cafe:S.cafe,cache:false,onText:({text})=>{out.content=text||'…';const el=$('aiLast');if(el)el.innerHTML=aiFmt(out.content)}});
     out.content=r.text||'لم أستطع الإجابة، حاول مرة أخرى.';
   }catch(e){out.content=e?.code==='rate_limited'?'وصلت لحد الاستخدام مؤقتاً، حاول بعد قليل.':e?.message==='not_configured'?'المساعد لم يُفعّل على الخادم بعد (ينقصه مفتاح التشغيل).':e?.code==='not_granted'?'خدمة المساعد غير مفعّلة لهذا المقهى. اطلب من المدرب تفعيلها.':'تعذّر الاتصال بالمساعد، حاول مرة أخرى.'}
   S.aiBusy=false;S.chat[k]=L.slice(-40);ls.set('qc.chat',S.chat);render();setTimeout(()=>$('aiT')?.focus(),0);
