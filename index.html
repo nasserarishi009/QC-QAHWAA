@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>try{if(localStorage.getItem('qc.lang')==='en'){var d=document.documentElement;d.dir='ltr';d.lang='en';d.classList.add('en','i18n-wait');setTimeout(function(){d.classList.remove('i18n-wait')},4000)}}catch(e){}</script>
+<style>html.i18n-wait body{visibility:hidden}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تطبيق جودة المقهى</title>
@@ -228,6 +230,7 @@ h3{margin:0 0 8px}
 <header>
   <div class="top">
     <div class="row" style="flex-wrap:nowrap"><img id="logo" alt="" hidden><div><h1 id="hTitle">جودة المقهى</h1><small id="hSub">الوصفات والمعايرة والتعليم</small></div></div>
+    <button type="button" id="langBtn" class="tag" style="background:var(--hsoft);color:var(--hink);border-color:var(--hsoft);cursor:pointer" aria-label="Language">English</button>
     <span id="who" class="tag" hidden style="background:var(--hsoft);color:var(--hink);border-color:var(--hsoft)"></span>
     <div class="role" role="group" aria-label="أنا">
       <button id="r-coach">المدرب</button><button id="r-mgr">المدير</button><button id="r-bar">الموظف</button>
@@ -248,6 +251,31 @@ h3{margin:0 0 8px}
 <dialog id="dlg"></dialog>
 
 <script>
+
+/* ---------- اللغة: عربي / English ---------- */
+const LANG=(()=>{try{return localStorage.getItem('qc.lang')==='en'?'en':'ar'}catch(e){return 'ar'}})();
+const I18N={map:null,cache:new Map()};
+const AR_RUN=/[\u0600-\u06FF][\u0600-\u06FF \u060C\u061B\u061F\u0640]*[\u0600-\u06FF\u061F]|[\u0600-\u06FF]/g,HAS_AR=/[\u0600-\u06FF]/;
+function i18nRun(r){const M=I18N.map;if(M[r]!=null)return M[r];const w=r.split(' ').filter(Boolean),out=[];
+  for(let i=0;i<w.length;){let j=w.length,hit=null;for(;j>i;j--){const k=w.slice(i,j).join(' ');if(M[k]!=null){hit=M[k];break}const p=k.slice(-1);if((p==='،'||p==='؛')&&M[k.slice(0,-1)]!=null){hit=M[k.slice(0,-1)]+p;break}}
+    if(hit==null){out.push(w[i]);i++}else{out.push(hit);i=j}}
+  return out.join(' ')}
+function i18nTr(t){if(!t||!I18N.map||!HAS_AR.test(t))return t;let r=I18N.cache.get(t);if(r!=null)return r;
+  r=t.replace(/(\d{1,2}:\d{2})\s?ص(?![\u0600-\u06FF])/g,'$1 AM').replace(/(\d{1,2}:\d{2})\s?م(?![\u0600-\u06FF])/g,'$1 PM').replace(/ر\.س/g,'SAR').replace(AR_RUN,i18nRun).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/،/g,',').replace(/؟/g,'?').replace(/٪/g,'%').replace(/٫/g,'.').replace(/؛/g,';');
+  if(I18N.cache.size>8000)I18N.cache.clear();I18N.cache.set(t,r);return r}
+const I18N_SKIP=/^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/;
+function i18nAttrs(n){for(const a of ['placeholder','title','aria-label']){const v=n.getAttribute(a);if(v){const t=i18nTr(v);if(t!==v)n.setAttribute(a,t)}}}
+function i18nNode(n){
+  if(n.nodeType===3){const p=n.parentNode;if(!p||I18N_SKIP.test(p.nodeName)||p.isContentEditable)return;const v=n.nodeValue,t=i18nTr(v);if(t!==v)n.nodeValue=t;return}
+  if(n.nodeType!==1||I18N_SKIP.test(n.nodeName))return;
+  i18nAttrs(n);for(const c of n.childNodes)i18nNode(c)}
+function i18nStart(){
+  i18nNode(document.body);document.title=i18nTr(document.title);document.documentElement.classList.remove('i18n-wait');
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')i18nNode(m.target);else if(m.type==='attributes')i18nAttrs(m.target);else m.addedNodes.forEach(i18nNode)}})
+   .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
+  const dlg=document.getElementById('dlg');if(dlg)dlg.dir='ltr'}
+if(LANG==='en'){const sc=document.createElement('script');sc.src='qc-en.js';sc.onload=()=>{I18N.map=window.QC_EN||{};i18nStart()};sc.onerror=()=>{document.documentElement.classList.remove('i18n-wait')};document.head.append(sc)}
+{const b=document.getElementById('langBtn');if(b){b.textContent=LANG==='en'?'عربي':'English';b.onclick=()=>{try{localStorage.setItem('qc.lang',LANG==='en'?'ar':'en')}catch(e){}location.reload()}}}
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const $=id=>document.getElementById(id);
