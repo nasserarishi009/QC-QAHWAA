@@ -355,7 +355,7 @@ const SAMPLE={
  logs:[],quiz:[],reqs:[]};
 SAMPLE.recipes[1].notes='تقطير يدوي بثلاث صبات.';
 
-const COLS=['cafes','recipes','logs','quiz','reqs','prices','drinks','waste','items','qcl','qcruns','stock','maint','visits','fb','hand','photos','mlog','capa','rhist','staff','ready','sched','tpl','members','mquiz','cnote','launch','launchr','cup','water','alg','equip','prep','fridge','hcert','pulse','focus','ask','asklib','tev','buy','exam','sales','mtd'];
+const COLS=['cafes','recipes','logs','quiz','reqs','prices','drinks','waste','items','qcl','qcruns','stock','maint','visits','fb','hand','photos','mlog','capa','rhist','staff','ready','sched','tpl','members','mquiz','cnote','launch','launchr','cup','water','alg','equip','prep','fridge','hcert','pulse','focus','ask','asklib','tev','buy','exam','sales','mtd','tinv'];
 const saveLocal=()=>ls.set('qc.local',Object.fromEntries(COLS.map(c=>[c,S[c]])));
 const S={mtd:[],focus:[],ask:[],asklib:[],tev:[],buy:[],exam:[],sales:[],fridge:[],hcert:[],pulse:[],cafes:[],recipes:[],logs:[],quiz:[],reqs:[],prices:[],drinks:[],waste:[],items:[],qcl:[],qcruns:[],stock:[],maint:[],visits:[],fb:[],hand:[],photos:[],mlog:[],capa:[],rhist:[],staff:[],ready:[],sched:[],tpl:[],members:[],mquiz:[],cnote:[],launch:[],launchr:[],cup:[],water:[],alg:[],equip:[],prep:[],fbr:0,ops:'waste',rmonth:0,role:ls.get('qc.role','bar'),cafe:ls.get('qc.cafe',''),tab:ls.get('qc.tab','rec'),name:ls.get('qc.name',''),mode:'loading',lesson:null,lvl:ls.get('qc.lvl','basic'),cal:{recipe:'',taste:'ok'}};
 let db=null;
@@ -926,7 +926,7 @@ const XA={
 /* ---------- الدخول بالإيميل والمستخدمون ---------- */
 const AU={u:null,me:'',owner:false,ready:false,prof:{},asked:new Set()};
 const ROLES={coach:'مدرب',mgr:'مدير فرع',bar:'موظف'};
-const staffHidden=cid=>(AU.ready?AU.owner:S.role==='coach')&&!(S.cafes.find(c=>c.id===(cid||S.cafe))?.shareStaff);
+const staffHidden=cid=>(AU.ready?(AU.owner||S.role==='coach'):S.role==='coach')&&!(S.cafes.find(c=>c.id===(cid||S.cafe))?.shareStaff);
 const nm=n=>n&&staffHidden()?'موظف':n;
 const lockedStaff=()=>`<div class="card empty"><div style="font-size:40px">🔒</div><h3>بيانات موظفي ${esc(cafeObj().name||'المقهى')} خاصة</h3><p class="mute">مدير المقهى لم يسمح للمدرب بعرض أسماء الموظفين وبياناتهم. يمكن للمدير السماح من صفحة المستخدمون.</p></div>`;
 const meDoc=()=>{const m=AU.me&&S.members.find(x=>x.id===AU.me);return m&&!m.pending?m:null};
@@ -954,6 +954,7 @@ function useCode(){
   const cm=S.cafes.find(c=>c.codes?.mgr===v),cs=S.cafes.find(c=>c.codes?.bar===v),cur=S.members.find(x=>x.id===AU.me)||{};
   if(cm){store.put('members',{id:AU.me,role:'mgr',cafes:[cm.id],name:AU.prof[AU.me]?.name||'',at:Date.now(),by:'code'});return flash('أهلاً بك مديراً لـ '+cm.name)}
   if(cs){store.put('members',{...cur,id:AU.me,pending:true,role:'bar',cafe:cs.id,at:Date.now()});return flash('أُرسل طلبك لمدير '+cs.name)}
+  const ti=S.tinv.find(x=>x.id===v&&!x.used);if(ti){store.put('members',{id:AU.me,role:'coach',cafes:ti.cafes||[],name:AU.prof[AU.me]?.name||'',at:Date.now(),by:'tcode'});store.put('tinv',{...ti,used:{id:AU.me,at:Date.now()}});return flash('أهلاً بك مدرباً')}
   flash('الرمز غير صحيح. تأكد منه مع مديرك');
 }
 function waitScreen(){
@@ -966,14 +967,16 @@ function waitScreen(){
 }
 function vUsers(){
   if(!AU.ready)return '<div class="card empty"><h3>الدخول بالإيميل يعمل على الرابط الأونلاين</h3><p class="mute">افتح التطبيق من رابطه وأنت مسجّل الدخول لتظهر هذه الصفحة.</p></div>';
+  if(S.role==='coach'&&locked())return vUsersTr();
   const mine=myCafes().map(c=>c.id),coachV=S.role==='coach',inMine=m=>(m.cafes||[]).some(id=>mine.includes(id))||mine.includes(m.cafe);
   const P=S.members.filter(m=>m.pending&&(coachV?!m.cafe:m.cafe&&mine.includes(m.cafe))).sort((a,b)=>b.at-a.at),M=S.members.filter(m=>!m.pending&&(coachV?!(m.role==='bar'&&(m.cafes||[]).every(id=>staffHidden(id))):(m.role==='bar'&&inMine(m))));ensureProf(S.members.map(m=>m.id));
   const cn=m=>(m.cafes||[]).map(id=>S.cafes.find(c=>c.id===id)?.name).filter(Boolean).join('، ')||'—';
   let h=kpis([['المستخدمون',M.length],['مدراء',M.filter(m=>m.role==='mgr').length],['موظفون',M.filter(m=>m.role==='bar').length],['بانتظار التفعيل',P.length,'',P.length?'bad':'ok']]);
-  h+=coachV?`<div class="card"><h3>كيف يدخل الناس</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.9"><li>أرسل رابط التطبيق للشخص، فيسجّل دخوله بإيميله.</li><li><b>المدير:</b> أعطه رمز المدير لمقهاه، فيدخل مديراً مباشرة.</li><li><b>الموظفون:</b> المدير يعطيهم رمز الموظفين، فيصل طلبهم لمدير مقهاهم ليوافق عليه، لا لك.</li></ol></div>`:`<div class="card"><h3>كيف يدخل موظفوك</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.9"><li>أرسل للموظف رابط التطبيق ورمز الموظفين أدناه.</li><li>يسجّل دخوله بإيميله ويكتب الرمز.</li><li>يصلك طلبه هنا، فوافق عليه إذا عرفته.</li></ol></div>`;
+  h+=coachV?`<div class="card"><h3>كيف يدخل الناس</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.9"><li>أرسل رابط التطبيق للشخص، فيسجّل دخوله بإيميله.</li><li><b>المدير:</b> أعطه رمز المدير لمقهاه، فيدخل مديراً مباشرة.</li><li><b>الموظفون:</b> المدير يعطيهم رمز الموظفين، فيصل طلبهم لمدير مقهاهم ليوافق عليه، لا لك.</li><li><b>مدرب معك:</b> أنشئ له رمز مدرب تحت، واختر المقاهي اللي يشوفها.</li></ol></div>`:`<div class="card"><h3>كيف يدخل موظفوك</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.9"><li>أرسل للموظف رابط التطبيق ورمز الموظفين أدناه.</li><li>يسجّل دخوله بإيميله ويكتب الرمز.</li><li>يصلك طلبه هنا، فوافق عليه إذا عرفته.</li></ol></div>`;
   if(!coachV)h+=`<div class="card"><h3>خصوصية المقهى</h3>${myCafes().map(c=>`<label style="display:flex;gap:10px;align-items:center;color:inherit;margin:6px 0"><input type="checkbox" data-share="${esc(c.id)}" ${c.shareStaff?'checked':''}${locked()?'':' disabled'} style="width:22px;height:22px;min-height:0"> <span><b>اسمح للمدرب برؤية موظفي ${esc(c.name)}</b><br><span class="mute">الأسماء، النقاط، جواز المهارات، الجدول، ومن نفّذ كل مهمة.</span></span></label><label style="display:flex;gap:10px;align-items:center;color:inherit;margin:6px 0"><input type="checkbox" data-sharek="shareAl" data-cid="${esc(c.id)}" ${c.shareAl?'checked':''}${locked()?'':' disabled'} style="width:22px;height:22px;min-height:0"> <span><b>اسمح للمدرب برؤية تنبيهات ${esc(c.name)}</b><br><span class="mute">جرس التنبيهات وصفحة التنبيهات.</span></span></label><label style="display:flex;gap:10px;align-items:center;color:inherit;margin:6px 0"><input type="checkbox" data-sharek="shareRec" data-cid="${esc(c.id)}" ${c.shareRec?'checked':''}${locked()?'':' disabled'} style="width:22px;height:22px;min-height:0"> <span><b>اسمح للمدرب برؤية سجلات ${esc(c.name)}</b><br><span class="mute">حرارة الثلاجة، جودة الماء، المكونات والحساسية.</span></span></label>`).join('')}${locked()?'':'<p class="note">هذا الخيار يغيّره مدير المقهى فقط من حسابه.</p>'}</div>`;
   else{const hid=myCafes().filter(c=>!c.shareStaff);if(hid.length)h+=`<p class="note">🔒 موظفو ${esc(hid.map(c=>c.name).join('، '))} مخفيون عنك حتى يسمح المدير.</p>`;const ha=myCafes().filter(c=>!c.shareAl||!c.shareRec);if(ha.length)h+=`<p class="note">🔒 تنبيهات وسجلات المقهى الخاصة تظهر لك فقط في المقاهي اللي سمح مديرها.</p>`}
   h+=`<div class="card"><h3>رموز الدعوة</h3><div class="scroll"><table><thead><tr><th>المقهى</th>${coachV?'<th>رمز المدير</th>':''}<th>رمز الموظفين</th></tr></thead><tbody>${myCafes().map(c=>`<tr><td><b>${esc(c.name)}</b></td>${coachV?`<td>${codeBox(c,'mgr')}</td>`:''}<td>${codeBox(c,'bar')}</td></tr>`).join('')}</tbody></table></div><p class="note">"رمز جديد" يُبطل القديم فوراً، استخدمه إذا انتشر الرمز.</p></div>`;
+  if(coachV)h+=tinvCard();
   if(P.length)h+=`<div class="card" style="border-top:4px solid var(--bad)"><h3>بانتظار التفعيل</h3>${P.map(m=>`<div class="log" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(pName(m.id))}</b><div class="mute" dir="ltr" style="text-align:end">${esc(pMail(m.id))}</div><div class="mute">${m.cafe?'طلب موظف في '+esc(S.cafes.find(c=>c.id===m.cafe)?.name||'')+' · ':''}${ago(m.at)}</div></div><div class="row" style="gap:6px">${!coachV&&m.cafe&&m.role?`<button class="btn" data-a="usOk" data-id="${esc(m.id)}">وافق</button>`:''}<button class="btn ghost" data-a="usEdit" data-id="${esc(m.id)}">${m.cafe?'تعديل':'حدّد الدور'}</button></div></div>`).join('')}</div>`;
   if(coachV&&AU.u?.all)h+=allAccCard();
   if(coachV)h+=`<div class="card"><h3>ابحث بالإيميل أو الاسم</h3><div class="row" style="flex-wrap:nowrap"><input id="us-q" placeholder="name@example.com" dir="ltr" style="flex:1"><button class="btn" data-a="usFind">بحث</button></div><div id="us-r"></div><p class="note">يظهر كل من سجّل حساباً في الموقع.</p></div>`;
@@ -1320,6 +1323,7 @@ function modState(m,c){c=c||cafeObj();const x=c.mods?.[m];if(!c.mods)return m===
 const has=m=>{const s=modState(m);return S.role==='coach'?s!=='off':s==='on'||s==='trial'};
 const trialLeft=m=>{const x=cafeObj().mods?.[m];return x?.until?Math.max(0,Math.ceil((x.until-Date.now())/864e5)):0};
 function modsForm(c){
+  if(locked())return flash('المقاهي وخدماتها يغيّرها المدرب الرئيسي فقط');
   const isNew=!c;c=c||{id:'',name:'',mods:Object.fromEntries(MODS.map(([k])=>[k,{st:k==='ai'?'off':'on'}]))};
   const g=$('dlg');
   g.innerHTML=`<form id="mf"><h2>${isNew?'مقهى جديد':'خدمات '+esc(c.name)}</h2>
@@ -2481,7 +2485,8 @@ document.addEventListener('submit',e=>{const id=e.target.id,v=k=>$(k)?.value.tri
 document.addEventListener('change',e=>{if(e.target.id==='sl-d'){S.sd=e.target.value;render()}});
 
 /* ---------- v20: خصوصية المقهى عن المدرب، لوحة المدرب، مهام المدير، قفل المهام اليومية ---------- */
-const isTr=()=>AU.ready?AU.owner:S.role==='coach';
+const isTr=()=>AU.ready?(AU.owner||S.role==='coach'):S.role==='coach';
+const mainTr=()=>S.role==='coach'&&(!AU.ready||AU.owner);
 const alOk=()=>!isTr()||!!cafeObj().shareAl;
 const recOk=()=>!isTr()||!!cafeObj().shareRec;
 const REC_KINDS=['حرارة الثلاجة','تخطي حرارة الثلاجة','شهادة صحية منتهية'];
@@ -2589,7 +2594,7 @@ for(const m of MODS)if(m[0]==='qc')m[1]='المهام اليومية';
 for(const o of OPS)if(o[0]==='qc')o[1]='المهام اليومية';
 Object.assign(XPX,{dash:vDash,mtask:vMtask});
 const _xvx=XVX;
-XVX=id=>id==='dash'?S.role==='coach':id==='mtask'?S.role==='mgr'&&has('mtask'):['fridge','water','alg'].includes(id)?(recOk()?undefined:false):id==='hcert'&&isTr()&&!cafeObj().shareStaff?false:_xvx(id);
+XVX=id=>id==='dash'?mainTr():id==='mtask'?S.role==='mgr'&&has('mtask'):['fridge','water','alg'].includes(id)?(recOk()?undefined:false):id==='hcert'&&isTr()&&!cafeObj().shareStaff?false:_xvx(id);
 Object.assign(XA,{mtDone:id=>{const x=mtList()[+id],due=x&&mtDue(x);if(!due)return;needName(()=>store.put('mtd',{id:S.cafe+'_'+due.key+'_'+id,cafe:S.cafe,key:due.key,i:+id,by:S.name,at:Date.now()}))},mtEd:id=>mtEdit(+id),mtAI:()=>mtAI(),
   qsh:id=>{S.qsh=id;render()},
   qFin:(id,b)=>{const run=runOf(today())||{checks:{}},its=qcItems(),left=its.filter((x,i)=>itemSh(x)===id&&!cv(run.checks?.[i]).v).length;if(left&&!b.dataset.sure){b.dataset.sure=1;b.textContent='باقي '+left+' مهمة، اضغط للتأكيد';return}
@@ -2604,6 +2609,19 @@ Object.assign(XA,{mtDone:id=>{const x=mtList()[+id],due=x&&mtDue(x);if(!due)retu
 document.addEventListener('submit',e=>{if(e.target.id!=='qwF')return;e.preventDefault();const sh=e.target.dataset.sh,f=$('qw-f').value,t=$('qw-t').value;if(!f||!t)return;saveCfg({qwin:{...(cafeObj().cfg?.qwin||{}),[sh]:{from:f,to:t}}});flash('حُفظ وقت القائمة')});
 document.addEventListener('submit',e=>{if(e.target.id!=='spF')return;e.preventDefault();const P=staffList(S.cafe);saveCfg({sup:P.filter((_,j)=>$('sp-'+j)?.checked)});flash('حُفظ المشرفون')});
 document.addEventListener('change',e=>{const k=e.target.dataset?.sharek;if(!k||S.role!=='mgr')return;const c=S.cafes.find(x=>x.id===e.target.dataset.cid);if(c)store.put('cafes',{...c,[k]:e.target.checked})});
+
+
+/* رمز دعوة لمدرب: المدرب الرئيسي يحدد المقاهي، والمدرب المدعو يشوفها فقط */
+function tinvCard(){if(!mainTr())return '';const L=S.tinv.slice().sort((a,b)=>b.at-a.at),cn=ids=>(ids||[]).map(id=>S.cafes.find(c=>c.id===id)?.name).filter(Boolean).join('، ')||'—';
+  return `<div class="card"><h3>رمز دعوة لمدرب</h3><p class="mute" style="margin-top:0">للمدربين اللي يشتغلون معك. اختر المقاهي، والمدرب يشوف هذي المقاهي بس. كل رمز يُستخدم مرة وحدة.</p>
+  <form id="tiF" class="kf"><div class="chips">${S.cafes.map((c,j)=>`<label class="tag" style="display:inline-flex;gap:6px;align-items:center;color:inherit"><input type="checkbox" id="ti-${j}" style="width:18px;height:18px;min-height:0">${esc(c.name)}</label>`).join('')||'<span class="mute">أضف مقهى أولاً.</span>'}</div><button class="btn" style="margin-top:10px">إنشاء رمز مدرب</button></form>
+  ${L.length?`<div class="scroll" style="margin-top:12px"><table><thead><tr><th>الرمز</th><th>المقاهي</th><th>الحالة</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.used?`<span dir="ltr">${esc(x.id)}</span>`:`<b dir="ltr" class="code">${esc(x.id)}</b> <button type="button" class="btn ghost" style="min-height:32px;padding:2px 8px;font-size:13px" data-a="cdCopy" data-id="${esc(x.id)}">نسخ</button>`}</td><td>${esc(cn(x.cafes))}</td><td>${x.used?'استُخدم · '+esc(pName(x.used.id))+' · '+ago(x.used.at):'لم يُستخدم'}</td><td>${x.used?'':`<button type="button" class="btn ghost" style="min-height:32px;padding:2px 8px;font-size:13px;color:var(--bad);border-color:var(--bad)" data-a="tiDel" data-id="${esc(x.id)}">إلغاء</button>`}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <p class="note">المدرب المدعو ما يقدر يضيف مقاهي أو يغيّر خدماتها أو رموزها، ويتطبق عليه خيار الخصوصية اللي يحدده مدير كل مقهى. تقدر تغيّر مقاهيه أو تزيله من جدول المستخدمين.</p></div>`}
+function vUsersTr(){const mine=myCafes().map(c=>c.id),M=S.members.filter(m=>!m.pending&&m.id!==AU.me&&((m.cafes||[]).some(id=>mine.includes(id)))&&!(m.role==='bar'&&(m.cafes||[]).every(id=>staffHidden(id))));ensureProf(M.map(m=>m.id));
+  const cn=m=>(m.cafes||[]).filter(id=>mine.includes(id)).map(id=>S.cafes.find(c=>c.id===id)?.name).filter(Boolean).join('، ')||'—';
+  return kpis([['المقاهي',mine.length],['مدراء',M.filter(m=>m.role==='mgr').length],['موظفون',M.filter(m=>m.role==='bar').length]])+`<div class="card"><h3>المستخدمون في مقاهيك</h3>${M.length?`<div class="scroll"><table><thead><tr><th>الاسم</th><th>الدور</th><th>المقاهي</th></tr></thead><tbody>${M.map(m=>`<tr><td><b>${esc(pName(m.id))}</b></td><td><span class="tag">${ROLES[m.role]||''}</span></td><td>${esc(cn(m))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">لا يوجد مستخدمون ظاهرون.</p>'}</div><p class="note">أنت مدرب مدعو: تشوف المقاهي اللي حددها لك المدرب الرئيسي فقط. إضافة المستخدمين ورموز الدعوة عند المدير والمدرب الرئيسي.</p>`}
+document.addEventListener('submit',e=>{if(e.target.id!=='tiF')return;e.preventDefault();if(!mainTr())return;const cafes=S.cafes.filter((c,j)=>$('ti-'+j)?.checked).map(c=>c.id);if(!cafes.length)return flash('اختر مقهى واحداً على الأقل');let v=newCode();while(S.tinv.some(x=>x.id===v)||S.cafes.some(c=>Object.values(c.codes||{}).includes(v)))v=newCode();store.put('tinv',{id:v,cafes,at:Date.now(),by:AU.me||S.name});flash('رمز المدرب: '+v)});
+Object.assign(XA,{tiDel:id=>store.del('tinv',id)});
 
 boot();initAuth();
 }

@@ -24,6 +24,26 @@ export const POST = async (req: NextRequest) => {
   const codeOf = (c: { data: unknown }, k: "mgr" | "bar") => norm(((c.data as Json).codes as Json | undefined)?.[k]);
   const cm = cafes?.find((c) => codeOf(c, "mgr") === v);
   const cs = cafes?.find((c) => codeOf(c, "bar") === v);
+
+  // رمز دعوة مدرب: يُستخدم مرة واحدة ويعطي دور مدرب للمقاهي المحددة فقط
+  if (!cm && !cs) {
+    const { data: ti } = await db.from("docs").select("data").eq("col", "tinv").eq("id", v).eq("deleted", false).maybeSingle();
+    const t = (ti?.data as Json) || null;
+    if (t && !t.used) {
+      if (ctx.isOwner) return NextResponse.json({ ok: false, msg: "أنت المدرب الرئيسي، ما تحتاج رمز" });
+      const cur = (ctx.member || {}) as Json;
+      if (!cur.pending && cur.role && cur.role !== "coach") {
+        return NextResponse.json({ ok: false, msg: "حسابك مسجّل بدور آخر. اطلب من المدرب الرئيسي يغيّر دورك" });
+      }
+      const tc = Array.isArray(t.cafes) ? (t.cafes as string[]) : [];
+      const prevC = cur.role === "coach" && Array.isArray(cur.cafes) ? (cur.cafes as string[]) : [];
+      const mdata: Json = { ...cur, id: ctx.userId, role: "coach", cafes: Array.from(new Set([...prevC, ...tc])), name: cur.name || ctx.name, pending: false, cafe: null, at: Date.now(), by: "tcode" };
+      const { error: e1 } = await db.from("docs").upsert({ col: "members", id: ctx.userId, data: mdata, deleted: false, created_by: ctx.userId }, { onConflict: "col,id" });
+      if (e1) return NextResponse.json({ ok: false, msg: "تعذّر الحفظ، حاول مرة أخرى" }, { status: 500 });
+      await db.from("docs").update({ data: { ...t, used: { id: ctx.userId, at: Date.now() } } }).eq("col", "tinv").eq("id", v);
+      return NextResponse.json({ ok: true, msg: "أهلاً بك مدرباً" });
+    }
+  }
   if (!cm && !cs) return NextResponse.json({ ok: false, msg: "الرمز غير صحيح. تأكد منه مع مديرك" });
 
   const target = (cm || cs)!;
