@@ -102,6 +102,8 @@ const intersects = (a: string[], b: string[]) => a.some((x) => b.includes(x));
 /** يرجع المستند بعد التنقية، أو null إن لم يكن مسموحاً */
 export const visibleDoc = (ctx: Ctx, col: string, id: string, data: Json, createdBy: string | null): Json | null => {
   if (ctx.isOwner) return data;
+  // رموز دعوة المدربين: يراها المدرب الرئيسي فقط
+  if (col === "tinv") return null;
   const my = ctx.activeCafes;
   if (col === "cafes") {
     if (!my.includes(id)) {
@@ -148,10 +150,14 @@ export const checkWrite = (
   if (ctx.isOwner) return { ok: true, data: next ?? {} };
   const my = ctx.activeCafes;
   const deny = (reason: string): WriteCheck => ({ ok: false, reason });
+  if (col === "tinv") return deny("رموز المدربين للمدرب الرئيسي فقط");
 
   if (col === "cafes") {
     if (!next || !prev) return deny("فقط المدرب يضيف أو يحذف المقاهي");
-    if (ctx.role !== "mgr" || !my.includes(id)) return deny("غير مسموح");
+    if (!my.includes(id)) return deny("غير مسموح");
+    // المدرب المدعو يعدّل إعدادات المقهى (cfg) فقط، والباقي يبقى كما هو
+    if (ctx.role === "coach") return { ok: true, data: { ...prev.data, cfg: next.cfg ?? prev.data.cfg } };
+    if (ctx.role !== "mgr") return deny("غير مسموح");
     if (!prev.data.mgrEdit && next.name !== prev.data.name) {
       // تغيير الاسم يحتاج صلاحية تعديل من المدرب
       next = { ...next, name: prev.data.name };
