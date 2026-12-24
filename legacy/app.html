@@ -232,6 +232,9 @@ h3{margin:0 0 8px}
 }
 @media (min-width:900px){.card{padding:18px 20px;margin-bottom:16px}main{padding:24px 28px}}
 /* v19: العرض لكل مستخدم + كل الأجهزة */
+dialog .dlgX{position:sticky;top:8px;z-index:3;display:grid;place-items:center;width:44px;height:44px;margin:8px 8px -52px auto;margin-inline-start:auto;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px #0002}
+dialog .dlgX svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round}
+dialog form>h2:first-child{padding-inline-end:52px}
 .tr3{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr 1fr;gap:6px;align-items:end}
 @media (max-width:519px){.tr3{grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:6px}.tr3>div:first-child{grid-column:1/-1}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -352,9 +355,9 @@ const SAMPLE={
  logs:[],quiz:[],reqs:[]};
 SAMPLE.recipes[1].notes='تقطير يدوي بثلاث صبات.';
 
-const COLS=['cafes','recipes','logs','quiz','reqs','prices','drinks','waste','items','qcl','qcruns','stock','maint','visits','fb','hand','photos','mlog','capa','rhist','staff','ready','sched','tpl','members','mquiz','cnote','launch','launchr','cup','water','alg','equip','prep','fridge','hcert','pulse','focus','ask','asklib','tev','buy','exam','sales'];
+const COLS=['cafes','recipes','logs','quiz','reqs','prices','drinks','waste','items','qcl','qcruns','stock','maint','visits','fb','hand','photos','mlog','capa','rhist','staff','ready','sched','tpl','members','mquiz','cnote','launch','launchr','cup','water','alg','equip','prep','fridge','hcert','pulse','focus','ask','asklib','tev','buy','exam','sales','mtd'];
 const saveLocal=()=>ls.set('qc.local',Object.fromEntries(COLS.map(c=>[c,S[c]])));
-const S={focus:[],ask:[],asklib:[],tev:[],buy:[],exam:[],sales:[],fridge:[],hcert:[],pulse:[],cafes:[],recipes:[],logs:[],quiz:[],reqs:[],prices:[],drinks:[],waste:[],items:[],qcl:[],qcruns:[],stock:[],maint:[],visits:[],fb:[],hand:[],photos:[],mlog:[],capa:[],rhist:[],staff:[],ready:[],sched:[],tpl:[],members:[],mquiz:[],cnote:[],launch:[],launchr:[],cup:[],water:[],alg:[],equip:[],prep:[],fbr:0,ops:'waste',rmonth:0,role:ls.get('qc.role','bar'),cafe:ls.get('qc.cafe',''),tab:ls.get('qc.tab','rec'),name:ls.get('qc.name',''),mode:'loading',lesson:null,lvl:ls.get('qc.lvl','basic'),cal:{recipe:'',taste:'ok'}};
+const S={mtd:[],focus:[],ask:[],asklib:[],tev:[],buy:[],exam:[],sales:[],fridge:[],hcert:[],pulse:[],cafes:[],recipes:[],logs:[],quiz:[],reqs:[],prices:[],drinks:[],waste:[],items:[],qcl:[],qcruns:[],stock:[],maint:[],visits:[],fb:[],hand:[],photos:[],mlog:[],capa:[],rhist:[],staff:[],ready:[],sched:[],tpl:[],members:[],mquiz:[],cnote:[],launch:[],launchr:[],cup:[],water:[],alg:[],equip:[],prep:[],fbr:0,ops:'waste',rmonth:0,role:ls.get('qc.role','bar'),cafe:ls.get('qc.cafe',''),tab:ls.get('qc.tab','rec'),name:ls.get('qc.name',''),mode:'loading',lesson:null,lvl:ls.get('qc.lvl','basic'),cal:{recipe:'',taste:'ok'}};
 let db=null;
 
 const tol=r=>cfgOf(S.cafes.find(c=>c.id===r.cafe)).tol[r.method]||{dose:0.5,out:10}; // تقدير: هامش السماح
@@ -617,7 +620,7 @@ const SIDE=[['نظرة عامة',['now','al','health','ops:branches','bench','vi
 const PAGE={open:['افتتاح الفرع','جاهزية الافتتاح، والتحضير قبل الذروة، والالتزام بالوقت'],rec:['الوصفات','وصفات المقهى لكل بن وطريقة تحضير'],cal:['معايرة الإسبريسو','سجل المعايرة اليومي ومقارنته بالوصفة'],ai:['مساعد القهوة','اسأل عن الوصفات والنسبة وكل ما يخص القهوة المختصة'],edu:['التعليم','دروس واختبارات للمستوى الأساسي والمتقدم'],req:['طلب تدريب','تواصل مدير الفرع مع المدرب'],al:['التنبيهات','ما يحتاج انتباه المدير الآن'],
  qc:['قائمة الفحص اليومية','قائمة الفحص حسب الشفت، بالاسم والوقت والصورة'],hand:['تسليم الشفت','ما يحتاج الشفت التالي معرفته'],waste:['الهدر','تسجيل الهدر بالريال وأسبابه'],fb:['ملاحظات الزبائن','ما قاله الزبائن وكيف عولج'],stock:['مخزون البن','الكميات وعمر البن من التحميص'],maint:['الصيانة','مهام المعدات ومواعيدها'],capa:['الإجراءات التصحيحية','المهام المخالفة والمتأخرة حتى تُغلق'],branches:['مقارنة الفروع','أداء الفروع خلال آخر 7 أيام'],visit:['زيارة الجودة','تقرير زيارة المدرب للفرع'],cost:['تكلفة الكوب','تكلفة كل مشروب وهامش الربح'],report:['التقرير الشهري','ملخص الشهر لصاحب المقهى'],now:['شغلي الآن','ما عليك في هذا الشفت، بالترتيب'],health:['صحة المقهى','مؤشر أسبوعي من 100 واتجاهه'],visits:['أولوية الزيارات','المقاهي مرتبة حسب حاجتها لزيارة المدرب'],owner:['صفحة المالك','معاينة ما يراه صاحب المقهى'],sched:['جدول الشفتات','من يعمل في كل شفت، مع تحذير نقص المهارات'],skills:['جواز المهارات','مهارات كل موظف واعتمادها من المدير أو المدرب'],pts:['نقاط الفريق','النقاط والشارات وترتيب الشهر'],tpl:['مكتبة القوالب','ابنِ مرة وانسخ لعدة مقاهٍ'],users:['المستخدمون','الدخول بالإيميل وتحديد دور كل شخص ومقهاه'],set:['الإعدادات والبيانات','الصلاحيات والهوامش والنجاح وملف الإكسل الشامل']};
 const aiOk=()=>S.role==='coach'||has('ai');
-function sideVis(id){if(id in XP())return xVis(id);if(id==='al')return S.role!=='bar';if(id==='ai')return aiOk();if(id.startsWith('ops:'))return opsList().some(x=>x[0]===id.slice(4));return {rec:true,cal:has('cal'),edu:has('edu'),req:S.role!=='bar'&&has('req')}[id]}
+function sideVis(id){if(id in XP())return xVis(id);if(id==='al')return S.role!=='bar'&&alOk();if(id==='ai')return aiOk();if(id.startsWith('ops:'))return opsList().some(x=>x[0]===id.slice(4));return {rec:true,cal:has('cal'),edu:has('edu'),req:S.role!=='bar'&&has('req')}[id]}
 function sideIc(id){if(NEW_IC[id])return NEW_IC[id];if(id==='ai')return '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>';if(id.startsWith('ops:'))return OPS_IC[id.slice(4)]||'';const el=id==='al'?$('bell'):$('t-'+id);return el?.querySelector('svg')?.innerHTML||''}
 function renderSide(){
   const sd=$('side');if(!sd)return;const c=cafeObj(),lg=$('logo');
@@ -637,7 +640,7 @@ const NEW_IC={open:'<path d="M4 21h16M6 21V4h9l3 2v15"/><path d="M13 12h.01"/>',
 const GRP_COL={'نظرة عامة':'#2f5d8a','العمليات':'#9A4F1D','ضمان الجودة':'#2f7a3d','الفريق والتدريب':'#6b4fa0','الإدارة والتقارير':'#55606b'};
 const accOf=k=>{for(const [g,ids] of SIDE)if(ids.some(i=>i.replace('ops:','')===k))return GRP_COL[g];return '#9A4F1D'};
 const kpis=L=>`<div class="xks">${L.map(([l,v,s,t])=>`<div class="xk${t?' '+t:''}"><span>${esc(l)}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`).join('')}</div>`;
-const XP=()=>({open:()=>(readyCard()+prepCard()+openCard())||'<div class="card"><p class="mute">فعّل خدمة الجودة اليومية أو المعايرة لهذا المقهى لتظهر جاهزية الافتتاح.</p></div>',now:()=>focusCard()+weekBanner()+noteBanner()+myBuddyCard()+prepCard()+vNow()+beanReadyCard(),notes:vNotes,launch:vLaunch,cup:vCup,bench:vBench,water:vWater,alg:vAlg,equip:vEquip,roast:vRoast,health:vHealth,visits:vVisits,owner:vOwner,sched:vSched,skills:vSkills,pts:vPts,tpl:vTpl,set:vSet,users:vUsers,lad:vLad,fridge:vFridge,hcert:vHcert,pulse:vPulse,year:vYear,...XPX});
+const XP=()=>({open:()=>(readyCard()+prepCard()+openCard())||'<div class="card"><p class="mute">فعّل خدمة الجودة اليومية أو المعايرة لهذا المقهى لتظهر جاهزية الافتتاح.</p></div>',now:()=>focusCard()+mtCard()+weekBanner()+noteBanner()+myBuddyCard()+prepCard()+vNow()+beanReadyCard(),notes:vNotes,launch:vLaunch,cup:vCup,bench:vBench,water:vWater,alg:vAlg,equip:vEquip,roast:vRoast,health:vHealth,visits:vVisits,owner:vOwner,sched:vSched,skills:vSkills,pts:vPts,tpl:vTpl,set:vSet,users:vUsers,lad:vLad,fridge:vFridge,hcert:vHcert,pulse:vPulse,year:vYear,...XPX});
 const XPL=k=>['skills','pts','sched','notes'].includes(k)&&staffHidden()?lockedStaff:XP()[k];
 const xVis=id=>XVX(id)??({open:has('qc')||has('cal'),notes:has('notes'),launch:S.role==='coach'||(has('launch')&&myLaunches().length>0),cup:has('cup'),bench:S.role!=='bar'&&has('bench')&&S.cafes.length>1,water:has('water'),alg:has('alg'),equip:has('maint'),roast:S.role!=='bar'&&has('cost'),now:true,health:S.role!=='bar',visits:S.role==='coach',owner:S.role!=='bar',sched:has('skills'),skills:has('skills'),pts:has('pts'),tpl:S.role==='coach',set:S.role!=='bar',users:S.role!=='bar',lad:has('skills')&&has('lad'),fridge:has('fridge'),hcert:has('hcert'),pulse:has('pulse'),year:S.role!=='bar'&&has('year')})[id];
 const withCafe=(id,f)=>{const k=S.cafe;S.cafe=id;try{return f()}finally{S.cafe=k}};
@@ -689,7 +692,7 @@ function readyCard(){
 function vNow(){
   const cs=curShift(),its=qcItems(),run=runOf(today())||{checks:{}},n=nowMin();
   const mine=its.map((x,i)=>({x,i,w:itemWin(x),c:cv(run.checks[i])})).filter(o=>!o.c.v);
-  const late=mine.filter(o=>lateNow(o.w)>0),cur=mine.filter(o=>!lateNow(o.w)&&(!o.x.sh||o.x.sh===cs?.n)&&(()=>{const f=mins(o.w.from);return f==null||f<=n+30})());
+  const myS=x=>itemSh(x)===(cs?.n||shifts()[0]?.n),late=mine.filter(o=>lateNow(o.w)>0&&myS(o.x)),cur=mine.filter(o=>!lateNow(o.w)&&myS(o.x)&&(()=>{const f=mins(o.w.from);return f==null||f<=n+30})());
   const recs=cafeRecipes(false),me=S.name?ptsFor(S.cafe,0).find(p=>p.name===S.name):null;
   let h=readyCard();
   h+=kpis([['الشفت الآن',cs?esc(cs.n):'—',cs?winTxt(cs):''],['متأخرة',late.length,'',late.length?'bad':'ok'],['مطلوبة الآن',cur.length],['نقاطي هذا الشهر',me?me.pts:'—',S.name?esc(S.name):'اكتب اسمك عند أول مهمة']]);
@@ -968,8 +971,8 @@ function vUsers(){
   const cn=m=>(m.cafes||[]).map(id=>S.cafes.find(c=>c.id===id)?.name).filter(Boolean).join('، ')||'—';
   let h=kpis([['المستخدمون',M.length],['مدراء',M.filter(m=>m.role==='mgr').length],['موظفون',M.filter(m=>m.role==='bar').length],['بانتظار التفعيل',P.length,'',P.length?'bad':'ok']]);
   h+=coachV?`<div class="card"><h3>كيف يدخل الناس</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.9"><li>أرسل رابط التطبيق للشخص، فيسجّل دخوله بإيميله.</li><li><b>المدير:</b> أعطه رمز المدير لمقهاه، فيدخل مديراً مباشرة.</li><li><b>الموظفون:</b> المدير يعطيهم رمز الموظفين، فيصل طلبهم لمدير مقهاهم ليوافق عليه، لا لك.</li></ol></div>`:`<div class="card"><h3>كيف يدخل موظفوك</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.9"><li>أرسل للموظف رابط التطبيق ورمز الموظفين أدناه.</li><li>يسجّل دخوله بإيميله ويكتب الرمز.</li><li>يصلك طلبه هنا، فوافق عليه إذا عرفته.</li></ol></div>`;
-  if(!coachV)h+=`<div class="card"><h3>خصوصية الموظفين</h3>${myCafes().map(c=>`<label style="display:flex;gap:10px;align-items:center;color:inherit;margin:6px 0"><input type="checkbox" data-share="${esc(c.id)}" ${c.shareStaff?'checked':''}${locked()?'':' disabled'} style="width:22px;height:22px;min-height:0"> <span><b>اسمح للمدرب برؤية موظفي ${esc(c.name)}</b><br><span class="mute">الأسماء، النقاط، جواز المهارات، الجدول، ومن نفّذ كل مهمة.</span></span></label>`).join('')}${locked()?'':'<p class="note">هذا الخيار يغيّره مدير المقهى فقط من حسابه.</p>'}</div>`;
-  else{const hid=myCafes().filter(c=>!c.shareStaff);if(hid.length)h+=`<p class="note">🔒 موظفو ${esc(hid.map(c=>c.name).join('، '))} مخفيون عنك حتى يسمح المدير.</p>`}
+  if(!coachV)h+=`<div class="card"><h3>خصوصية المقهى</h3>${myCafes().map(c=>`<label style="display:flex;gap:10px;align-items:center;color:inherit;margin:6px 0"><input type="checkbox" data-share="${esc(c.id)}" ${c.shareStaff?'checked':''}${locked()?'':' disabled'} style="width:22px;height:22px;min-height:0"> <span><b>اسمح للمدرب برؤية موظفي ${esc(c.name)}</b><br><span class="mute">الأسماء، النقاط، جواز المهارات، الجدول، ومن نفّذ كل مهمة.</span></span></label><label style="display:flex;gap:10px;align-items:center;color:inherit;margin:6px 0"><input type="checkbox" data-sharek="shareAl" data-cid="${esc(c.id)}" ${c.shareAl?'checked':''}${locked()?'':' disabled'} style="width:22px;height:22px;min-height:0"> <span><b>اسمح للمدرب برؤية تنبيهات ${esc(c.name)}</b><br><span class="mute">جرس التنبيهات وصفحة التنبيهات.</span></span></label><label style="display:flex;gap:10px;align-items:center;color:inherit;margin:6px 0"><input type="checkbox" data-sharek="shareRec" data-cid="${esc(c.id)}" ${c.shareRec?'checked':''}${locked()?'':' disabled'} style="width:22px;height:22px;min-height:0"> <span><b>اسمح للمدرب برؤية سجلات ${esc(c.name)}</b><br><span class="mute">حرارة الثلاجة، جودة الماء، المكونات والحساسية.</span></span></label>`).join('')}${locked()?'':'<p class="note">هذا الخيار يغيّره مدير المقهى فقط من حسابه.</p>'}</div>`;
+  else{const hid=myCafes().filter(c=>!c.shareStaff);if(hid.length)h+=`<p class="note">🔒 موظفو ${esc(hid.map(c=>c.name).join('، '))} مخفيون عنك حتى يسمح المدير.</p>`;const ha=myCafes().filter(c=>!c.shareAl||!c.shareRec);if(ha.length)h+=`<p class="note">🔒 تنبيهات وسجلات المقهى الخاصة تظهر لك فقط في المقاهي اللي سمح مديرها.</p>`}
   h+=`<div class="card"><h3>رموز الدعوة</h3><div class="scroll"><table><thead><tr><th>المقهى</th>${coachV?'<th>رمز المدير</th>':''}<th>رمز الموظفين</th></tr></thead><tbody>${myCafes().map(c=>`<tr><td><b>${esc(c.name)}</b></td>${coachV?`<td>${codeBox(c,'mgr')}</td>`:''}<td>${codeBox(c,'bar')}</td></tr>`).join('')}</tbody></table></div><p class="note">"رمز جديد" يُبطل القديم فوراً، استخدمه إذا انتشر الرمز.</p></div>`;
   if(P.length)h+=`<div class="card" style="border-top:4px solid var(--bad)"><h3>بانتظار التفعيل</h3>${P.map(m=>`<div class="log" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(pName(m.id))}</b><div class="mute" dir="ltr" style="text-align:end">${esc(pMail(m.id))}</div><div class="mute">${m.cafe?'طلب موظف في '+esc(S.cafes.find(c=>c.id===m.cafe)?.name||'')+' · ':''}${ago(m.at)}</div></div><div class="row" style="gap:6px">${!coachV&&m.cafe&&m.role?`<button class="btn" data-a="usOk" data-id="${esc(m.id)}">وافق</button>`:''}<button class="btn ghost" data-a="usEdit" data-id="${esc(m.id)}">${m.cafe?'تعديل':'حدّد الدور'}</button></div></div>`).join('')}</div>`;
   if(coachV&&AU.u?.all)h+=allAccCard();
@@ -1037,7 +1040,7 @@ ${LANG==='en'?'- The user has the app in English: answer in clear, simple Englis
 ${recs}
 
 منهج المدرب:
-${les}`;
+${les}${mgrAiCtx()}`;
 }
 const aiFmt=t=>esc(t).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
 function vAI(){
@@ -1100,7 +1103,9 @@ function vWaste(){
    <button class="btn full" style="margin-top:14px">احفظ</button>
    ${items('bean').length&&items('milk').length?'':`<p class="note">أسعار البن أو الحليب تقديرية (${DEF_PRICE.bean} ر.س للكيلو، ${DEF_PRICE.milk} ر.س للتر) حتى يضيف المدير أنواعها في تكلفة الكوب.</p>`}</form>`;
   h+=`<div class="card"><h2>أين ذهب الهدر هذا الأسبوع</h2>${rows.length?rows.map(([n,v])=>`<div class="hb"><span>${n}</span><div class="bar"><i style="width:${100*v/mx}%"></i></div><span class="n">${SAR(v)}</span></div>`).join(''):'<p class="mute">لا يوجد هدر مسجل في آخر 7 أيام.</p>'}</div>`;
-  h+=`<div class="card"><h2>آخر التسجيلات</h2>${all.length?all.slice(0,25).map(w=>`<div class="log"><span class="dot warn"></span><div><b>${esc(WK[w.kind]?.[0]||'')}${w.kind==='drink'?' · '+esc(S.drinks.find(d=>d.id===w.drink)?.name||''):''}${w.item?' · '+esc(iName(w.item)):''} × ${esc(w.qty)}</b><div class="mute">${esc(w.reason)} · ${esc(nm(w.by))} · ${ago(w.at)}</div></div><div style="text-align:end"><b>${SAR(+w.cost||0)}</b>${mgr?`<br><button class="btn ghost" style="min-height:32px;padding:2px 8px;font-size:13px" data-a="delW" data-id="${esc(w.id)}">حذف</button>`:''}</div></div>`).join(''):'<p class="mute">لا توجد تسجيلات بعد.</p>'}</div>`;
+  const calN=cal.filter(l=>l.at>now-7*D&&calShotCost(l)>0).length;if(calN)h+=`<p class="note">شوتات المعايرة تنحسب هدر تلقائياً: ${calN} شوت في آخر 7 أيام بقيمة ${SAR(calC)}.</p>`;
+  const calL=cal.filter(l=>calShotCost(l)>0).map(l=>({cal:1,id:l.id,at:l.at,by:l.barista,cost:calShotCost(l),dose:l.dose}));const AL2=[...all,...calL].sort((a,b)=>b.at-a.at);
+  h+=`<div class="card"><h2>آخر التسجيلات</h2>${AL2.length?AL2.slice(0,25).map(w=>w.cal?`<div class="log"><span class="dot warn"></span><div><b>شوت معايرة × 1</b><div class="mute">تلقائي من سجل المعايرة · ${esc(w.dose||'')} غ · ${esc(nm(w.by||''))} · ${ago(w.at)}</div></div><div style="text-align:end"><b>${SAR(w.cost)}</b></div></div>`:`<div class="log"><span class="dot warn"></span><div><b>${esc(WK[w.kind]?.[0]||'')}${w.kind==='drink'?' · '+esc(S.drinks.find(d=>d.id===w.drink)?.name||''):''}${w.item?' · '+esc(iName(w.item)):''} × ${esc(w.qty)}</b><div class="mute">${esc(w.reason)} · ${esc(nm(w.by))} · ${ago(w.at)}</div></div><div style="text-align:end"><b>${SAR(+w.cost||0)}</b>${mgr?`<br><button class="btn ghost" style="min-height:32px;padding:2px 8px;font-size:13px" data-a="delW" data-id="${esc(w.id)}">حذف</button>`:''}</div></div>`).join(''):'<p class="mute">لا توجد تسجيلات بعد.</p>'}</div>`;
   return h;
 }
 function itemRow(i){const u=unitP(i),bean=i.type==='bean';return `<div class="log" data-a="editI" data-id="${esc(i.id)}" style="cursor:pointer"><span class="dot ${i.est?'warn':'ok'}"></span><div><b>${esc(i.name)}</b><div class="mute">${bean?(i.roaster?esc(i.roaster)+' · ':'')+esc(i.use)+' · ':''}${esc(i.size)} ${bean?'غ':'مل'} بـ ${SAR(+i.price||0)}${i.est?' · سعر تقديري':''}</div></div><div style="text-align:end" class="n"><b>${u===null?'—':SAR(u*(bean?1000:100)).replace(' ر.س','')}</b><div class="mute">${bean?'ر.س للكيلو':'ر.س لكل 100 مل'}</div></div></div>`}
@@ -1396,23 +1401,24 @@ function shiftForm(){
   draw();g.showModal();
 }
 function vQC(){
-  const coach=S.role==='coach',mgr=S.role!=='bar',items=qcItems(),day=today(),run=runOf(day)||{checks:{}};
+  const coach=S.role==='coach',mgr=S.role!=='bar',items=qcItems(),day=today(),run=runOf(day)||{checks:{}},sel=qSel(),inS=x=>itemSh(x)===sel,IS=items.map((x,i)=>[x,i]).filter(([x])=>inS(x));
   const C=i=>cv(run.checks[i]);
-  const done=items.filter((_,i)=>C(i).v).length,ok=items.filter((_,i)=>C(i).v==='ok').length;
+  const done=IS.filter(([,i])=>C(i).v).length,ok=IS.filter(([,i])=>C(i).v==='ok').length,nS=IS.length||1;
   const runs=S.qcruns.filter(r=>r.cafe===S.cafe).sort((a,b)=>b.date>a.date?1:-1).slice(0,30);
   const fail={};for(const r of runs)for(const [i,v] of Object.entries(r.checks||{}))if(cv(v).v==='no')fail[items[i]?.t||'']=(fail[items[i]?.t||'']||0)+1;
   const top=Object.entries(fail).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  const secs=[...new Set(items.map(x=>x.s))];
-  let h=readyCard()+`<div class="hero"><div class="row sp" style="align-items:flex-end"><div><div class="mute">قائمة اليوم</div><div class="big">${done}/${items.length}</div></div><div style="text-align:end"><div class="big" style="font-size:28px">${done?Math.round(100*ok/done):0}٪</div><div class="mute">مطابق</div></div></div><div class="bar" style="background:rgba(255,255,255,.18)"><i style="width:${100*done/items.length}%"></i></div></div>`;
+  const secs=[...new Set(items.map(x=>x.s))],secsS=[...new Set(IS.map(([x])=>x.s))];
+  let h=(mgr&&shifts().length>1?`<div class="seg" style="margin-bottom:12px">${shifts().map(z=>`<button data-a="qsh" data-id="${esc(z.n)}" class="${z.n===sel?'on':''}">${esc(z.n)}</button>`).join('')}</div>`:'')+readyCard()+`<div class="hero"><div class="row sp" style="align-items:flex-end"><div><div class="mute">مهام ${esc(sel)} اليوم</div><div class="big">${done}/${IS.length}</div></div><div style="text-align:end"><div class="big" style="font-size:28px">${done?Math.round(100*ok/done):0}٪</div><div class="mute">مطابق</div></div></div><div class="bar" style="background:rgba(255,255,255,.18)"><i style="width:${100*done/nS}%"></i></div></div>`+qcLockCard(run,sel,items)+qcEditsCard(run)+qcReadings(sel);
   const cs=curShift(),lateN=items.filter((x,i)=>!C(i).v&&lateNow(itemWin(x))>0).length,critN=items.filter((x,i)=>x.crit&&(C(i).v==='no'||(!C(i).v&&lateNow(itemWin(x))>0))).length;
   h+=`<div class="card" style="display:flex;gap:10px;align-items:center;padding:12px 14px"><div style="flex:1"><div class="mute">الشفت الآن</div><b>${cs?esc(cs.n)+' '+winTxt(cs):'خارج أوقات الشفتات'}</b>${lateN?`<div style="color:var(--bad);font-weight:600">${lateN} بنود تجاوزت وقتها${critN?' · منها '+critN+' حرجة':''}</div>`:''}</div>${canEdit()?'<button class="btn ghost" data-a="shEd" style="min-height:40px">تعديل الشفتات</button>':''}</div>`;
   h+=run.ver?`<div class="res ok" style="margin:0 0 12px"><b>معتمدة</b> من ${esc(run.ver.by)} (${run.ver.role==='coach'?'المدرب':'المدير'}) · ${hm(run.ver.at)}</div>`:mgr&&done?`<button class="btn full" style="margin-bottom:12px" data-a="qcVer">اعتماد قائمة اليوم (${done} من ${items.length})</button>`:'';
-  h+=secs.map(sec=>`<div class="card"><h3>${esc(sec)}</h3>${items.map((x,i)=>{if(x.s!==sec)return '';const c=C(i),ph=c.ph||[],W=itemWin(x),lt=c.v?lateOf(W,c):lateNow(W);return `<div class="log" style="grid-template-columns:minmax(0,1fr) auto${x.crit?';border-inline-start:3px solid var(--bad);padding-inline-start:8px':''}"><div><span>${x.crit?CRIT:''}${esc(x.t)}${x.req?' <span class="tag" style="font-size:12px;padding:0 8px">📷 صورة ضرورية</span>':''}${x.ref?` <button type="button" data-a="ph" data-id="${esc(x.ref)}" data-c="${esc('الصورة المرجعية: '+x.t)}" style="border:0;background:none;color:var(--cu);cursor:pointer;padding:0;text-decoration:underline;font:inherit">الصورة المرجعية</button>`:''}</span>${W.from||W.to||x.sh?`<div class="mute">${x.sh?esc(x.sh)+' · ':''}${winTxt(W)}${!c.v&&lt?` · <b style="color:var(--bad)">متأخر ${lateTxt(lt)}</b>`:''}</div>`:''}${c.v?`<div class="mute">${c.v==='ok'?'تم':'لم يتم'} · ${esc(nm(c.by||''))} · ${hm(c.at)}${lt?` · <b style="color:var(--bad)">بعد الوقت بـ ${lateTxt(lt)}</b>`:''}</div>`:''}${ph.length?`<div class="row" style="margin-top:4px">${ph.map(p=>`<button type="button" data-a="ph" data-id="${esc(p)}" data-c="${esc(x.t+' · '+(c.by||'')+' '+hm(c.at))}" style="padding:0;border:0;background:none;cursor:pointer"><img alt="صورة" src="${esc(phSrc(p))}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"></button>`).join('')}</div>`:''}</div><span class="row" style="gap:6px;flex-wrap:nowrap">${canEdit()?`<button class="btn ghost" style="min-height:36px;padding:4px 8px;font-size:13px" data-a="qEd" data-id="${i}">تعديل</button>`:''}<button class="btn ghost ib" style="width:40px;height:40px;min-height:40px" data-a="qcPh" data-id="${i}" aria-label="صورة دليل" title="صورة دليل">${CAM}</button><button class="btn ${c.v==='ok'?'':'ghost'}" style="min-height:40px;padding:6px 10px;${c.v==='ok'?'background:var(--ok)':''}" data-a="qc" data-id="${i}:ok">✓</button><button class="btn ${c.v==='no'?'':'ghost'}" style="min-height:40px;padding:6px 10px;${c.v==='no'?'background:var(--bad)':''}" data-a="qc" data-id="${i}:no">✗</button></span></div>`}).join('')}</div>`).join('');
+  h+=secsS.map(sec=>`<div class="card"><h3>${esc(sec)}</h3>${items.map((x,i)=>{if(x.s!==sec||!inS(x))return '';const c=C(i),ph=c.ph||[],W=itemWin(x),lt=c.v?lateOf(W,c):lateNow(W);return `<div class="log" style="grid-template-columns:minmax(0,1fr) auto${x.crit?';border-inline-start:3px solid var(--bad);padding-inline-start:8px':''}"><div><span>${x.crit?CRIT:''}${esc(x.t)}${x.req?' <span class="tag" style="font-size:12px;padding:0 8px">📷 صورة ضرورية</span>':''}${x.ref?` <button type="button" data-a="ph" data-id="${esc(x.ref)}" data-c="${esc('الصورة المرجعية: '+x.t)}" style="border:0;background:none;color:var(--cu);cursor:pointer;padding:0;text-decoration:underline;font:inherit">الصورة المرجعية</button>`:''}</span>${W.from||W.to||x.sh?`<div class="mute">${x.sh?esc(x.sh)+' · ':''}${winTxt(W)}${!c.v&&lt?` · <b style="color:var(--bad)">متأخر ${lateTxt(lt)}</b>`:''}</div>`:''}${c.v?`<div class="mute">${c.v==='ok'?'تم':'لم يتم'} · ${esc(nm(c.by||''))} · ${hm(c.at)}${lt?` · <b style="color:var(--bad)">بعد الوقت بـ ${lateTxt(lt)}</b>`:''}</div>`:''}${ph.length?`<div class="row" style="margin-top:4px">${ph.map(p=>`<button type="button" data-a="ph" data-id="${esc(p)}" data-c="${esc(x.t+' · '+(c.by||'')+' '+hm(c.at))}" style="padding:0;border:0;background:none;cursor:pointer"><img alt="صورة" src="${esc(phSrc(p))}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"></button>`).join('')}</div>`:''}</div><span class="row" style="gap:6px;flex-wrap:nowrap">${canEdit()?`<button class="btn ghost" style="min-height:36px;padding:4px 8px;font-size:13px" data-a="qEd" data-id="${i}">تعديل</button>`:''}<button class="btn ghost ib" style="width:40px;height:40px;min-height:40px" data-a="qcPh" data-id="${i}" aria-label="صورة دليل" title="صورة دليل">${CAM}</button><button class="btn ${c.v==='ok'?'':'ghost'}" style="min-height:40px;padding:6px 10px;${c.v==='ok'?'background:var(--ok)':''}" data-a="qc" data-id="${i}:ok">✓</button><button class="btn ${c.v==='no'?'':'ghost'}" style="min-height:40px;padding:6px 10px;${c.v==='no'?'background:var(--bad)':''}" data-a="qc" data-id="${i}:no">✗</button></span></div>`}).join('')}</div>`).join('');
   if(canEdit())h+=`<form class="card" id="qaF"><h3>إضافة بند لهذا المقهى</h3>${qFields({},'qa',secs)}<button class="btn" style="margin-top:10px">أضف البند</button><p class="note">البنود خاصة بكل مقهى، والحذف لا يمس سجلات الأيام السابقة.</p></form>`;
+  h+=supForm();
   if(mgr)h+=`<div class="card"><h2>أكثر البنود تكراراً في المخالفة</h2><p class="mute" style="margin-top:0">آخر ${runs.length} يوم مسجل.</p>${top.length?top.map(([t,n])=>`<div class="hb" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(t)}</span><b class="n">${n} مرة</b></div>`).join(''):'<p class="mute">لا توجد مخالفات مسجلة.</p>'}</div>`;
   return h;
 }
-function qcSave(i,f){const id=S.cafe+'_'+today(),r=S.qcruns.find(x=>x.id===id)||{id,cafe:S.cafe,date:today(),checks:{}};const checks={...r.checks};const c=f(cv(checks[i]));if(c)checks[i]=c;else delete checks[i];store.put('qcruns',{...r,checks,at:Date.now()})}
+function qcSave(i,f){const id=S.cafe+'_'+today(),r=S.qcruns.find(x=>x.id===id)||{id,cafe:S.cafe,date:today(),checks:{}};const sh=itemSh(qcItems()[i]||{});if(qLocked(r,sh)){if(!canQApprove())return flash('قائمة '+sh+' منتهية. اطلب تعديل من المدير');}const checks={...r.checks};const before=cv(checks[i]);const c=f(before);if(c)checks[i]=c;else delete checks[i];const o={...r,checks,at:Date.now()};if(r.lock?.[sh])o.edits=[...(r.edits||[]),{i,sh,v:c?.v,ph:(c?.ph||[]).length>(before.ph||[]).length,by:S.name,at:Date.now()}].slice(-80);store.put('qcruns',o)}
 function qcMark(i,v){const x=qcItems()[i];if(v==='ok'&&x?.req){const c=cv(runOf(today())?.checks?.[i]);if(c.v!=='ok'&&!(c.ph||[]).length){flash('هذا البند يحتاج صورة: التقط الصورة ويُسجَّل "تم"');return needName(()=>pickPhoto(p=>qcSave(i,c=>({...c,ph:[...(c.ph||[]),p],v:'ok',by:S.name,at:Date.now()}))))}}needName(()=>qcSave(i,c=>c.v===v&&!(c.ph||[]).length?null:{...c,v:c.v===v?undefined:v,by:S.name,at:Date.now()}))}
 
 /* ---------- الإجراءات التصحيحية ---------- */
@@ -1441,7 +1447,7 @@ function issuesFor(cafe){
 }
 const openIssues=cafe=>issuesFor(cafe).filter(x=>!x.c?.closed);
 function vCapa(){
-  const mgr=S.role!=='bar',all=issuesFor(S.cafe),open=all.filter(x=>!x.c?.closed).sort((a,b)=>(b.crit?1:0)-(a.crit?1:0)),closed=S.capa.filter(c=>c.cafe===S.cafe&&c.closed).sort((a,b)=>b.closed.at-a.closed.at);
+  const mgr=S.role!=='bar',all=issuesFor(S.cafe).filter(x=>recOk()||!REC_KINDS.includes(x.kind)),open=all.filter(x=>!x.c?.closed).sort((a,b)=>(b.crit?1:0)-(a.crit?1:0)),closed=S.capa.filter(c=>c.cafe===S.cafe&&c.closed).sort((a,b)=>b.closed.at-a.closed.at);
   let h=`<div class="hero"><div class="mute">مهام متأخرة أو متخطاة تحتاج إجراء</div><div class="big">${open.length}</div><div class="mute">${open.filter(x=>x.c?.action).length} بانتظار اعتماد المدير أو المدرب</div></div>`;
   h+=open.map(x=>`<div class="card" style="border-inline-start:4px solid ${x.c?.action?'var(--warn)':'var(--bad)'}"><div class="row sp"><b>${esc(x.t)}</b><span class="tag" ${x.crit?'style="background:var(--bad);color:#fff;border-color:var(--bad)"':''}>${esc(x.kind)}</span></div><div class="mute"><span dir="ltr">${esc(x.date)}</span>${x.by?' · '+esc(nm(x.by)):''}</div>
    ${x.c?.action?`<p style="margin:8px 0 0"><b>السبب:</b> ${esc(x.c.cause)}<br><b>الإجراء:</b> ${esc(x.c.action)}<br><span class="mute">${esc(nm(x.c.by))} · ${ago(x.c.at)}${x.c.owner?' · المسؤول: '+esc(x.c.owner):''}</span></p>`:''}
@@ -1606,7 +1612,7 @@ function alertsNow(){
     const wk=sumW(now-7*D),dy=sumW(T);
     if(a.wWeek&&wk>=a.wWeek)out.push(['bad','هدر آخر 7 أيام '+SAR(wk)+'، والحد '+SAR(a.wWeek),'waste']);
     if(a.wDay&&dy>=a.wDay)out.push(['bad','هدر اليوم '+SAR(dy)+'، والحد '+SAR(a.wDay),'waste']);
-    const sh=W.filter(w=>w.kind==='shot'&&w.at>=T).reduce((t,w)=>t+(+w.qty||0),0);
+    const sh=W.filter(w=>w.kind==='shot'&&w.at>=T).reduce((t,w)=>t+(+w.qty||0),0)+L.filter(l=>l.at>=T&&calShotCost(l)>0).length;
     if(a.shots&&sh>=a.shots)out.push(['bad','رُمي اليوم '+sh+' شوت، والحد '+a.shots,'waste']);
   }
   if(has('cal')){
@@ -1618,6 +1624,8 @@ function alertsNow(){
     if(bags.some(x=>(now-new Date(x.roast).getTime())/D>a.days))out.push(['warn','فيه '+b.name+' تجاوز '+a.days+' يوماً من التحميص','stock'])}
   if(has('water'))for(const m of watState(S.cafe).out)out.push(['warn',m,'water']);
   if(has('fridge')){const c=frCfg(),l=S.fridge.filter(x=>x.cafe===S.cafe).sort((a,b)=>b.at-a.at)[0];if(l&&frBad(c,l)&&Date.now()-l.at<864e5)out.push(['bad','حرارة '+(l.f||'الثلاجة')+' '+l.t+'° خارج الحد '+c.min+'–'+c.max+'°','fridge'])}
+  if(S.role==='mgr'&&has('mtask'))for(const o of mtDueList())out.push(['warn','مهمة مدير: '+o.x.t,'mtask']);
+  {const r=runOf(today())||{};const n=(r.edits||[]).filter(e=>!r.ack||e.at>r.ack.at).length;if(n)out.push(['warn',n+' تعديل على المهام اليومية بعد إنهائها','qc']);for(const k of Object.keys(r.req||{}))out.push(['warn','طلب تعديل على مهام '+k+' من '+nm(r.req[k].by),'qc'])}
   if(has('sales')&&has('cost')){const g=beanGap(S.cafe,7);if(g&&g.gap!=null&&Math.abs(g.gap)>gapLim())out.push(['bad','فرق البن مقابل المبيعات آخر 7 أيام '+g.gap+'٪، والحد '+gapLim()+'٪','sales'])}
   if(has('buy')){const n=S.buy.filter(x=>x.cafe===S.cafe&&x.st==='pend').length;if(n)out.push(['warn',n+' طلب شراء بانتظار موافقة المالك','buy'])}
   if(has('hcert'))for(const [p,d] of hcAlerts(S.cafe))if(d>0)out.push(['warn','الشهادة الصحية لـ '+nm(p)+' تنتهي بعد '+d+' يوم','hcert']);
@@ -1635,7 +1643,7 @@ function alertsDlg(){
   $('alF').onsubmit=e=>{e.preventDefault();const al={};for(const k in AL_LBL)al[k]=num($('al-'+k).value)||0;store.put('cafes',{...cafeObj(),alerts:al});g.close();flash('حُفظت حدود التنبيه')};
 }
 function renderBell(){
-  const show=S.role!=='bar'&&S.cafes.length&&S.mode!=='loading';$('bell').hidden=!show;if(!show)return;
+  const show=S.role!=='bar'&&S.cafes.length&&S.mode!=='loading'&&alOk();$('bell').hidden=!show;if(!show)return;
   const n=alertsNow().length,b=$('bellN');b.hidden=!n;b.textContent=n;
 }
 let ans={},checked=false;
@@ -2365,7 +2373,7 @@ function weekData(cid){const b=weekStart(0),a=b-7*D1,pa=a-7*D1;return withCafe(c
   const I=issuesFor(cid).filter(inW),G={};for(const x of I){const k=x.t+'|'+x.kind;G[k]=G[k]||{t:x.t,kind:x.kind,n:0};G[k].n++}
   const top=Object.values(G).sort((p,q)=>q.n-p.n).slice(0,3);
   const best=ptsFor(cid,0,[a,b])[0];
-  const wsum=(f,t)=>S.waste.filter(x=>x.cafe===cid&&x.at>=f&&x.at<t).reduce((s,x)=>s+(+x.cost||0),0);
+  const wsum=(f,t)=>S.waste.filter(x=>x.cafe===cid&&x.at>=f&&x.at<t).reduce((s,x)=>s+(+x.cost||0),0)+S.logs.filter(l=>l.cafe===cid&&l.at>=f&&l.at<t).reduce((s,l)=>s+calShotCost(l),0);
   const fbN=S.fb.filter(x=>x.cafe===cid&&x.at>=a&&x.at<b&&x.reason!=='مدح وإشادة').length;
   return {a,b,top,best,open:openIssues(cid).length,iss:I.length,issPrev:issuesFor(cid).filter(x=>{const t=new Date(x.date+'T12:00').getTime();return t>=pa&&t<a}).length,w:wsum(a,b),wPrev:wsum(pa,a),fbN,h:healthOf(cid).score,hp:healthOf(cid,1).score}})}
 function weekHtml(cid,pdf){const d=weekData(cid),c=S.cafes.find(x=>x.id===cid)||{},cmp=(v,p,lowGood)=>p==null||v===p?'<span class="mute">ثابت</span>':(v<p)===!!lowGood?`<span style="color:var(--ok)">${v<p?'▼':'▲'} أفضل من الأسبوع الماضي</span>`:`<span style="color:var(--bad)">${v<p?'▼':'▲'} أسوأ من الأسبوع الماضي</span>`;
@@ -2442,7 +2450,7 @@ Object.assign(GRP_COL,{'التشغيل':'#9A4F1D','الجودة':'#2f7a3d','ال
   ins('الفريق والتدريب','skills',['buddy']);ins('الفريق والتدريب','lad',['exam']);ins('الفريق والتدريب','req',['ask','tcal']);ins('الإعدادات',null,['disp'])})();
 MODS.push(['focus','هدف الشفت'],['cmp','بطاقة الشكوى'],['ask','اسأل المدرب'],['buy','موافقة المشتريات'],['buddy','رفيق الموظف الجديد'],['ram','وضع رمضان'],['week','ملخص الأسبوع'],['exam','الاختبار العملي'],['sales','البن مقابل المبيعات']);
 const XPX={find:vFind,cmp:vCmp,ask:vAsk,tcal:vTcal,buy:vBuy,buddy:vBuddy,ram:vRam,week:vWeek,exam:vExam,sales:vSales,disp:vDisp};
-const XVX=id=>({find:true,disp:true,cmp:has('cmp'),ask:has('ask')&&(S.role!=='bar'||S.asklib.length>0),tcal:S.role==='coach'||(S.role==='mgr'&&(has('req')||has('visit'))),buy:S.role!=='bar'&&has('buy'),buddy:has('buddy')&&has('skills'),ram:S.role!=='bar'&&has('ram'),week:S.role!=='bar'&&has('week'),exam:has('exam'),sales:S.role!=='bar'&&has('sales')&&has('cost')})[id];
+let XVX=id=>({find:true,disp:true,cmp:has('cmp'),ask:has('ask')&&(S.role!=='bar'||S.asklib.length>0),tcal:S.role==='coach'||(S.role==='mgr'&&(has('req')||has('visit'))),buy:S.role!=='bar'&&has('buy'),buddy:has('buddy')&&has('skills'),ram:S.role!=='bar'&&has('ram'),week:S.role!=='bar'&&has('week'),exam:has('exam'),sales:S.role!=='bar'&&has('sales')&&has('cost')})[id];
 Object.assign(XA,{
   akPh:()=>pickPhoto(p=>{S.akPh=p;const im=$('ak-i'),src=phSrc(p);if(im&&src){im.src=src;im.hidden=false}flash('أُضيفت الصورة')}),
   akAns:id=>askAns(id),libDel:(id,b)=>{if(b.dataset.sure)store.del('asklib',id);else{b.dataset.sure=1;b.textContent='تأكيد الحذف'}},
@@ -2470,6 +2478,110 @@ document.addEventListener('submit',e=>{const id=e.target.id,v=k=>$(k)?.value.tri
   if(id==='sgF'){e.preventDefault();saveCfg({salesGap:Math.max(1,num(v('sg-v'))||10)});flash('حُفظ الحد');return}
 });
 document.addEventListener('change',e=>{if(e.target.id==='sl-d'){S.sd=e.target.value;render()}});
+
+/* ---------- v20: خصوصية المقهى عن المدرب، لوحة المدرب، مهام المدير، قفل المهام اليومية ---------- */
+const isTr=()=>AU.ready?AU.owner:S.role==='coach';
+const alOk=()=>!isTr()||!!cafeObj().shareAl;
+const recOk=()=>!isTr()||!!cafeObj().shareRec;
+const REC_KINDS=['حرارة الثلاجة','تخطي حرارة الثلاجة','شهادة صحية منتهية'];
+
+/* زر إغلاق ثابت أعلى كل نافذة، والضغط خارجها يغلقها */
+{const _sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){if(!this.querySelector(':scope > .dlgX')){const b=document.createElement('button');b.type='button';b.className='dlgX';b.setAttribute('aria-label','إغلاق');b.title='إغلاق';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';b.onclick=()=>this.close();this.prepend(b)}return _sm.call(this)};
+ document.addEventListener('click',e=>{const d=e.target;if(d instanceof HTMLDialogElement&&d.open){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})}
+
+/* لوحة المدرب: المقاهي والحسابات */
+function vDash(){loadAll();const M=S.members.filter(m=>!m.pending),P=S.members.filter(m=>m.pending),cnt=(r,cid)=>M.filter(m=>(m.role||'bar')===r&&(!cid||(m.cafes||[]).includes(cid)||m.cafe===cid)).length;
+  const last=cid=>Math.max(0,...[S.logs,S.qcruns,S.waste,S.fridge,S.fb].flatMap(L=>L.filter(x=>x.cafe===cid).map(x=>+x.at||0)));
+  let h=kpis([['المقاهي',S.cafes.length],['الحسابات المسجلة',AU.all?AU.all.length:'…','كل إيميل سجّل في الموقع'],['المدراء',cnt('mgr')],['الموظفون',cnt('bar')],['طلبات انضمام معلّقة',P.length,'',P.length?'warn':'']]);
+  h+=`<div class="card"><h3>المقاهي</h3><div class="scroll"><table><thead><tr><th>المقهى</th><th>مدراء</th><th>موظفون</th><th>خدمات مفعّلة</th><th>الصحة /100</th><th>آخر نشاط</th></tr></thead><tbody>${S.cafes.map(c=>{const on=MODS.filter(([m])=>modState(m,c)==='on'||modState(m,c)==='trial').length,lt=last(c.id),hs=healthOf(c.id).score;
+    return `<tr data-a="goCafe" data-id="${esc(c.id)}" style="cursor:pointer"><td><b>${esc(c.name)}</b></td><td class="n">${cnt('mgr',c.id)}</td><td class="n">${cnt('bar',c.id)}</td><td class="n">${on} من ${MODS.length}</td><td class="n"><b style="color:${hCol(hs)}">${hs??'—'}</b></td><td>${lt?ago(lt):'—'}</td></tr>`}).join('')||'<tr><td colspan="6" class="mute">لا توجد مقاهٍ بعد.</td></tr>'}</tbody></table></div><p class="note">اضغط على أي مقهى للانتقال إليه. عدد الموظفين يشمل من عنده حساب فقط.</p></div>`;
+  if(P.length)h+=`<div class="card"><h3>طلبات انضمام معلّقة</h3>${P.map(m=>`<div class="log" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(m.name||AU.prof[m.id]?.email||'حساب جديد')}</b><div class="mute">${esc(S.cafes.find(c=>c.id===m.cafe)?.name||'بدون مقهى')} · ${m.at?ago(m.at):''}</div></div><button class="btn ghost" style="${btnS}" data-a="side" data-id="users">المستخدمون</button></div>`).join('')}</div>`;
+  return h}
+
+/* مهام المدير: تذكيرات أسبوعية وشهرية، وترتيبها بالمساعد */
+const DAYN=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MT_DEF=[{t:'تأكد من كمية الحلا والمخبوزات لنهاية الأسبوع',r:'w',d:4},{t:'راجع طلب البن والحليب للأسبوع الجاي',r:'w',d:4},{t:'جهّز جدول الشفتات للأسبوع الجاي',r:'w',d:3},{t:'راجع ملخص الأسبوع وأكبر المشاكل',r:'w',d:0},
+ {t:'تأكد إن جدول الشفتات للشهر الجاي موجود',r:'m',d:-3},{t:'راجع الهدر وتكلفة الكوب للشهر',r:'m',d:-2},{t:'نزّل التقرير الشهري وأرسله للمالك',r:'m',d:2},{t:'راجع الشهادات الصحية اللي قربت تنتهي',r:'m',d:-5}];
+const mtList=()=>{const L=cafeObj().cfg?.mt;return Array.isArray(L)?L:MT_DEF};
+const mtRule=x=>x.r==='w'?'كل أسبوع يوم '+DAYN[+x.d||0]:+x.d<0?'آخر '+(-x.d)+' أيام من الشهر':'أول '+(+x.d||1)+' أيام من الشهر';
+function mtDue(x){const n=new Date(),day=n.getDay(),dom=n.getDate(),dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
+  if(x.r==='w')return day>=(+x.d||0)?{key:'w'+dayStr(weekStart(0))}:null;
+  const d=+x.d||1;return (d<0?dom>dim+d:dom<=d)?{key:'m'+mKey()}:null}
+const mtDoc=(i,key)=>S.mtd.find(z=>z.id===S.cafe+'_'+key+'_'+i);
+function mtSmart(){const out=[];
+  if(has('buy')){const n=S.buy.filter(x=>x.cafe===S.cafe&&x.st==='pend').length;if(n)out.push([n+' طلب شراء بانتظار موافقة المالك','buy'])}
+  const oi=openIssues(S.cafe).length;if(oi)out.push([oi+' إجراء تصحيحي مفتوح يحتاج متابعة','ops:capa']);
+  if(has('hcert'))for(const [p,d] of hcAlerts(S.cafe))out.push([d<=0?'الشهادة الصحية لـ '+nm(p)+' منتهية':'الشهادة الصحية لـ '+nm(p)+' تنتهي بعد '+d+' يوم','hcert']);
+  const run=runOf(today())||{};const ed=(run.edits||[]).filter(e=>!run.ack||e.at>run.ack.at).length;if(ed)out.push([ed+' تعديل على المهام اليومية بعد إنهائها','ops:qc']);
+  const rq=Object.keys(run.req||{}).length;if(rq)out.push(['طلب تعديل على مهام '+Object.keys(run.req).join('، '),'ops:qc']);
+  if(has('buddy'))for(const p of staffList(S.cafe)){const b=budOf(S.cafe,p);if(budActive(b)&&Date.now()>b.from+BUD_DAYS*D1)out.push(['انتهى شهر '+nm(p)+' مع رفيقه: اعتمد النتيجة','buddy'])}
+  return out}
+const mtDueList=()=>mtList().map((x,i)=>({x,i,due:mtDue(x)})).filter(o=>o.due&&!mtDoc(o.i,o.due.key));
+function mtCard(){if(S.role!=='mgr'||!has('mtask'))return '';const D=mtDueList(),Sm=mtSmart();if(!D.length&&!Sm.length)return '';
+  return `<div class="card" style="border-inline-start:4px solid var(--cu)"><div class="row sp"><h3 style="margin:0">📌 مهامك كمدير</h3><button class="btn ghost" style="${btnS}" data-a="side" data-id="mtask">الكل</button></div>${D.slice(0,4).map(o=>`<div class="log" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(o.x.t)}</span><button class="btn ghost" style="${btnS}" data-a="mtDone" data-id="${o.i}">تم</button></div>`).join('')}${Sm.slice(0,3).map(([t,go])=>`<div class="log" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(t)}</span><button class="btn ghost" style="${btnS}" data-a="side" data-id="${go}">عرض</button></div>`).join('')}</div>`}
+function vMtask(){const L=mtList(),ed=canEdit()||S.role==='mgr',D=mtDueList(),Sm=mtSmart();
+  let h=`<div class="card"><h3>المطلوب الآن</h3>${D.map(o=>`<div class="log" style="grid-template-columns:auto minmax(0,1fr) auto"><span class="dot warn"></span><div><b>${esc(o.x.t)}</b><div class="mute">${mtRule(o.x)}</div></div><button class="btn" style="${btnS}" data-a="mtDone" data-id="${o.i}">تم</button></div>`).join('')||'<p class="mute">ما عليك مهام مستحقة الآن 👏</p>'}</div>`;
+  h+=`<div class="card"><h3>تذكيرات من بيانات المقهى</h3>${Sm.map(([t,go])=>`<div class="log" style="grid-template-columns:auto minmax(0,1fr) auto"><span class="dot bad"></span><span>${esc(t)}</span><button class="btn ghost" style="${btnS}" data-a="side" data-id="${go}">عرض</button></div>`).join('')||'<p class="mute">لا توجد تذكيرات.</p>'}</div>`;
+  if(aiOk())h+=`<button class="btn full" data-a="mtAI">✨ خلّ المساعد يرتّب أسبوعي</button><p class="note">المساعد يرتّب مهامك وتنبيهات المقهى بالأولوية، ويقترح متى تسوي كل وحدة.</p>`;
+  h+=`<div class="card"><h3>المهام المتكررة</h3>${L.map((x,i)=>{const due=mtDue(x),dn=due&&mtDoc(i,due.key);return `<div class="log" style="grid-template-columns:auto minmax(0,1fr) auto"><span class="dot ${dn?'ok':due?'warn':''}" style="${dn||due?'':'background:var(--line)'}"></span><div><b>${esc(x.t)}</b><div class="mute">${mtRule(x)}${dn?' · تمت ('+esc(dn.by||'')+' '+ago(dn.at)+')':''}</div></div>${ed?`<button class="btn ghost" style="${btnS}" data-a="mtEd" data-id="${i}">تعديل</button>`:'<span></span>'}</div>`}).join('')}${ed?'<button class="btn ghost full" style="margin-top:8px" data-a="mtEd" data-id="-1">+ مهمة متكررة</button>':''}</div>`;
+  return h+'<p class="note">التذكيرات تظهر في صفحة شغلي الآن وفي التنبيهات لين تضغط تم. المهام المقترحة تقدر تعدلها أو تحذفها.</p>'}
+function mtEdit(i){const L=mtList().map(x=>({...x})),x=i>=0?L[i]:{t:'',r:'w',d:4},g=$('dlg');
+  g.innerHTML=`<form id="mtF"><h2>${i>=0?'تعديل المهمة':'مهمة متكررة جديدة'}</h2><label for="mt-t">المهمة</label><input id="mt-t" required value="${esc(x.t)}"><label for="mt-r">تتكرر</label><select id="mt-r"><option value="w"${x.r==='w'?' selected':''}>كل أسبوع</option><option value="me"${x.r==='m'&&+x.d<0?' selected':''}>آخر الشهر</option><option value="ms"${x.r==='m'&&+x.d>0?' selected':''}>أول الشهر</option></select>
+  <label for="mt-d">اليوم (للأسبوعي) أو عدد الأيام (للشهري)</label><select id="mt-w">${DAYN.map((d,k)=>`<option value="${k}"${x.r==='w'&&+x.d===k?' selected':''}>${d}</option>`).join('')}</select><input id="mt-d" inputmode="numeric" value="${x.r==='m'?Math.abs(+x.d):3}" style="margin-top:8px"><p class="note">الأسبوعي: اختر اليوم. الشهري: اكتب كم يوم من آخر الشهر أو أوله.</p>
+  <div class="row" style="margin-top:14px"><button class="btn">احفظ</button>${i>=0?'<button type="button" class="btn ghost" id="mt-x" style="color:var(--bad);border-color:var(--bad)">حذف</button>':''}<button type="button" class="btn ghost" data-a="close">إلغاء</button></div></form>`;g.showModal();
+  const sv=L2=>{saveCfg({mt:L2});g.close();flash('حُفظت المهام')};
+  if($('mt-x'))$('mt-x').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure)sv(L.filter((_,j)=>j!==i));else{b.dataset.sure=1;b.textContent='تأكيد الحذف'}};
+  $('mtF').onsubmit=e=>{e.preventDefault();const t=$('mt-t').value.trim();if(!t)return;const r=$('mt-r').value,n=Math.max(1,Math.min(15,num($('mt-d').value)||3)),o=r==='w'?{t,r:'w',d:+$('mt-w').value}:{t,r:'m',d:r==='me'?-n:n};if(i>=0)L[i]=o;else L.push(o);sv(L)}}
+function mtAI(){const D=mtDueList().map(o=>'- '+o.x.t),Sm=mtSmart().map(x=>'- '+x[0]),A=alertsNow().slice(0,8).map(x=>'- '+x[1]);
+  const q='رتّب لي مهامي كمدير لهذا الأسبوع بالأولوية، وقل لي متى أسوي كل وحدة باختصار.\nالمهام المستحقة:\n'+(D.join('\n')||'- لا شيء')+'\nتذكيرات:\n'+(Sm.join('\n')||'- لا شيء')+'\nتنبيهات المقهى:\n'+(A.join('\n')||'- لا شيء');
+  setTab('ai');setTimeout(()=>aiAsk(q),50)}
+const mgrAiCtx=()=>S.role!=='mgr'?'':'\n\nمهام المدير المستحقة الآن:\n'+(mtDueList().map(o=>'- '+o.x.t).join('\n')||'- لا شيء')+'\nإذا سألك المدير عن شغله أو أسبوعه، ذكّره بهذه المهام ورتّبها بالأولوية.';
+
+/* المهام اليومية: كل شفت له قائمة، تنتهي وتنقفل، والتعديل بعدها بموافقة المدير أو المشرف */
+function itemSh(x){const SH=shifts();if(x.sh&&SH.some(z=>z.n===x.sh))return x.sh;if(x.from){const f=mins(x.from),z=SH.find(q=>{const a=mins(q.from),b=mins(q.to);return a!=null&&b!=null&&(b>a?f>=a&&f<b:f>=a||f<b)});if(z)return z.n}
+  return /إغلاق|الإغلاق|مسائ/.test((x.s||'')+' '+(x.t||''))&&SH.length>1?SH[SH.length-1].n:SH[0]?.n||''}
+const qSel=()=>{const SH=shifts(),c=curShift()?.n||SH[0]?.n||'';return S.role==='bar'?c:(SH.some(z=>z.n===S.qsh)?S.qsh:c)};
+const qLocked=(r,sh)=>{const l=r?.lock?.[sh],u=r?.unl?.[sh];return !!l&&!(u&&u.at>l.at)};
+const supList=()=>cafeObj().cfg?.sup||[];
+const canQApprove=()=>S.role!=='bar'||supList().includes(S.name);
+function qcLockCard(run,sel,its){const L=its.map((x,i)=>[x,i]).filter(([x])=>itemSh(x)===sel),done=L.filter(([,i])=>cv(run.checks?.[i]).v).length,lk=run.lock?.[sel],lock=qLocked(run,sel),rq=run.req?.[sel];
+  let h=`<div class="card" style="border:2px solid ${lock?'var(--ok)':'var(--line)'}"><div class="row sp"><div><b style="font-size:18px">${lock?'🔒 قائمة '+esc(sel)+' منتهية':'قائمة '+esc(sel)}</b><div class="mute">${done} من ${L.length} مهمة${lk?' · أنهاها '+esc(nm(lk.by))+' '+hm(lk.at):''}</div></div>`;
+  if(!lock)h+=`<button class="btn" data-a="qFin" data-id="${esc(sel)}">${run.lock?.[sel]?'أنهِ القائمة من جديد':'إنهاء القائمة'}</button></div>`;
+  else h+=canQApprove()?`<button class="btn ghost" data-a="qUnl" data-id="${esc(sel)}">السماح بالتعديل</button></div>`:rq?'<span class="tag">بانتظار موافقة المدير</span></div>':`<button class="btn ghost" data-a="qReq" data-id="${esc(sel)}">طلب تعديل</button></div>`;
+  if(rq&&lock)h+=`<div class="slot"><b>طلب تعديل</b> من ${esc(nm(rq.by))} · ${hm(rq.at)}${rq.why?': '+esc(rq.why):''}</div>`;
+  if(lock)h+='<p class="note">القائمة مقفلة. أي تعديل يحتاج موافقة المدير أو مشرف الفرع، ويوصل تنبيه بالتغيير.</p>';
+  return h+'</div>'}
+function qcReadings(sel){const SH=shifts(),k=SH.findIndex(z=>z.n===sel),td=today();let rows='';
+  if(has('fridge')&&recOk()){const c=frCfg(),s=c.slots[k];if(s){const ok=c.names.every(f=>S.fridge.some(x=>x.cafe===S.cafe&&(x.f||c.names[0])===f&&dayStr(x.at)===td&&frSlot(c,x.at)===k)),bad=S.fridge.some(x=>x.cafe===S.cafe&&dayStr(x.at)===td&&frSlot(c,x.at)===k&&frBad(c,x));
+    rows+=`<div class="log" style="grid-template-columns:auto minmax(0,1fr) auto"><span class="dot ${ok?(bad?'bad':'ok'):'warn'}"></span><div><b>حرارة الثلاجة · ${esc(s.n)}</b><div class="mute">${ok?(bad?'سُجّلت وفيها قراءة خارج الحد':'سُجّلت'):'لم تُسجّل بعد'} · <span dir="ltr">${esc(s.at)}</span></div></div><button class="btn ${ok?'ghost':''}" style="${btnS}" data-a="side" data-id="fridge">${ok?'عرض':'سجّل'}</button></div>`}}
+  if(has('water')&&recOk()&&k===0){const ok=S.water.some(x=>x.cafe===S.cafe&&dayStr(x.at)===td);rows+=`<div class="log" style="grid-template-columns:auto minmax(0,1fr) auto"><span class="dot ${ok?'ok':'warn'}"></span><div><b>جودة الماء</b><div class="mute">${ok?'سُجّلت اليوم':'لم تُسجّل اليوم'}</div></div><button class="btn ${ok?'ghost':''}" style="${btnS}" data-a="side" data-id="water">${ok?'عرض':'سجّل'}</button></div>`}
+  return rows?`<div class="card"><h3>قراءات الشفت</h3>${rows}</div>`:''}
+function qcEditsCard(run){if(S.role==='bar')return '';const E=run.edits||[];if(!E.length)return '';const nw=E.filter(e=>!run.ack||e.at>run.ack.at).length,its=qcItems();
+  return `<div class="card" style="border:2px solid ${nw?'var(--warn)':'var(--line)'}"><div class="row sp"><h3 style="margin:0">تعديلات بعد إنهاء القائمة</h3>${nw?`<button class="btn ghost" style="${btnS}" data-a="qAck">اطّلعت</button>`:''}</div>${E.slice(-12).reverse().map(e=>`<div class="log" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(its[e.i]?.t||'')}</b><div class="mute">${esc(e.sh||'')} · ${e.v==='ok'?'صارت تم':e.v==='no'?'صارت لم يتم':e.ph?'أُضيفت صورة':'أُلغي التعليم'} · ${esc(nm(e.by))}</div></div><span class="mute">${hm(e.at)}</span></div>`).join('')}</div>`}
+function supForm(){if(!canEdit()&&S.role!=='mgr')return '';const P=staffList(S.cafe),sp=supList();
+  return `<form class="card kf" id="spF"><h3>مشرفو الفرع</h3><p class="mute" style="margin-top:0">المشرف يقدر يسمح بتعديل قائمة منتهية، مثل المدير.</p><div class="chips">${P.map((p,j)=>`<label class="tag" style="display:inline-flex;gap:6px;align-items:center;color:inherit"><input type="checkbox" id="sp-${j}" ${sp.includes(p)?'checked':''} style="width:18px;height:18px;min-height:0">${esc(nm(p))}</label>`).join('')||'<span class="mute">لا يوجد موظفون بعد.</span>'}</div><button class="btn ghost" style="margin-top:8px">احفظ</button></form>`}
+function qcRunSave(f){const id=S.cafe+'_'+today(),r=S.qcruns.find(x=>x.id===id)||{id,cafe:S.cafe,date:today(),checks:{}};store.put('qcruns',{...r,...f(r),at:Date.now()})}
+
+/* تسجيل */
+Object.assign(PAGE,{dash:['لوحة المدرب','كم مقهى وكم حساب مسجل في التطبيق'],mtask:['مهام المدير','تذكيرات أسبوعية وشهرية، والمساعد يرتّبها'],qc:['المهام اليومية','قائمة كل شفت بالاسم والوقت، تنتهي وتنقفل']});
+Object.assign(NEW_IC,{dash:'<rect x="3" y="3" width="8" height="9" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/>',mtask:'<path d="M9 5h11M9 12h11M9 19h11"/><path d="m3 5 1.5 1.5L7 4M3 12l1.5 1.5L7 11M3 19l1.5 1.5L7 18"/>'});
+(()=>{const G=Object.fromEntries(SIDE);G['نظرة عامة'].splice(G['نظرة عامة'].indexOf('find')+1,0,'dash');G['التشغيل'].splice(0,0,'mtask')})();
+MODS.push(['mtask','مهام المدير والتذكيرات']);
+for(const m of MODS)if(m[0]==='qc')m[1]='المهام اليومية';
+for(const o of OPS)if(o[0]==='qc')o[1]='المهام اليومية';
+Object.assign(XPX,{dash:vDash,mtask:vMtask});
+const _xvx=XVX;
+XVX=id=>id==='dash'?S.role==='coach':id==='mtask'?S.role==='mgr'&&has('mtask'):['fridge','water','alg'].includes(id)?(recOk()?undefined:false):id==='hcert'&&isTr()&&!cafeObj().shareStaff?false:_xvx(id);
+Object.assign(XA,{mtDone:id=>{const x=mtList()[+id],due=x&&mtDue(x);if(!due)return;needName(()=>store.put('mtd',{id:S.cafe+'_'+due.key+'_'+id,cafe:S.cafe,key:due.key,i:+id,by:S.name,at:Date.now()}))},mtEd:id=>mtEdit(+id),mtAI:()=>mtAI(),
+  qsh:id=>{S.qsh=id;render()},
+  qFin:(id,b)=>{const run=runOf(today())||{checks:{}},its=qcItems(),left=its.filter((x,i)=>itemSh(x)===id&&!cv(run.checks?.[i]).v).length;if(left&&!b.dataset.sure){b.dataset.sure=1;b.textContent='باقي '+left+' مهمة، اضغط للتأكيد';return}
+    needName(()=>qcRunSave(r=>{const req={...(r.req||{})};delete req[id];return {lock:{...(r.lock||{}),[id]:{by:S.name,at:Date.now(),left}},req}}));flash('انتهت القائمة وانقفلت')},
+  qReq:id=>{const g=$('dlg');g.innerHTML=`<form id="qrF"><h2>طلب تعديل قائمة ${esc(id)}</h2><label for="qr-w">وش تبغى تعدّل؟</label><input id="qr-w" required><div class="row" style="margin-top:14px"><button class="btn">أرسل للمدير</button><button type="button" class="btn ghost" data-a="close">إلغاء</button></div></form>`;g.showModal();
+    $('qrF').onsubmit=e=>{e.preventDefault();needName(()=>{qcRunSave(r=>({req:{...(r.req||{}),[id]:{by:S.name,at:Date.now(),why:$('qr-w').value.trim()}}}));g.close();flash('وصل طلبك للمدير')})}},
+  qUnl:id=>{if(!canQApprove())return;needName(()=>qcRunSave(r=>{const req={...(r.req||{})};delete req[id];return {unl:{...(r.unl||{}),[id]:{by:S.name,at:Date.now()}},req}}));flash('انفتحت القائمة للتعديل')},
+  qAck:()=>needName(()=>qcRunSave(()=>({ack:{by:S.name,at:Date.now()}})))});
+document.addEventListener('submit',e=>{if(e.target.id!=='spF')return;e.preventDefault();const P=staffList(S.cafe);saveCfg({sup:P.filter((_,j)=>$('sp-'+j)?.checked)});flash('حُفظ المشرفون')});
+document.addEventListener('change',e=>{const k=e.target.dataset?.sharek;if(!k||S.role!=='mgr')return;const c=S.cafes.find(x=>x.id===e.target.dataset.cid);if(c)store.put('cafes',{...c,[k]:e.target.checked})});
 
 boot();initAuth();
 }
