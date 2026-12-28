@@ -270,6 +270,25 @@ main:has(.xp-emp){max-width:none}
 .emD{display:flex;gap:8px;align-items:center}.emD input{width:142px}.emD small{display:block;padding-inline-start:8px}
 .emP{flex:none;width:44px;height:44px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--cu);display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden}
 .emP img{width:100%;height:100%;object-fit:cover}
+/* الكمبيوتر: كل الأعمدة ظاهرة بعرض الصفحة */
+@media (min-width:1100px){
+ main:has(.xp-emp){padding-inline:16px}
+ .emS{max-height:none;overflow:auto clip}
+ .emS table{table-layout:fixed;width:100%;min-width:960px}
+ .emS th,.emS td{padding:10px 4px;white-space:normal;overflow-wrap:break-word}.emS thead th{padding:12px 6px;font-size:14px;line-height:1.4}
+ .emS .nmC{width:auto;max-width:none;padding-inline-start:10px}
+ .emS td input,.emS td select{width:100%!important;padding:4px;font-size:14px;text-overflow:ellipsis}
+ .emS .emD{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 4px}.emS .emD>div{display:contents}.emS .emD input{grid-area:1/1/2/3}.emS .emD small{grid-area:2/1;padding-inline-start:4px;line-height:1.4}.emS .emP{grid-area:2/2;width:38px;height:38px;margin-inline-end:4px}
+ .emS input[type=date]{padding-inline:2px}.emS input[type=date]::-webkit-calendar-picker-indicator{margin:0;padding:0}.emS input[list]::-webkit-calendar-picker-indicator{display:none!important}.emS .btn.ghost{width:100%;padding:6px 4px!important;font-size:13px!important;line-height:1.5}
+}
+/* ملء الشاشة: الجدول وحده بدون القائمة والرأس */
+.emF{display:none}
+@media (min-width:1100px){.emF{display:inline-flex;align-items:center}
+ html.emfull:has(.xp-emp) :is(#side,header,nav){display:none}html.emfull:has(.xp-emp) body{padding-inline-start:0}html.emfull:has(.xp-emp) .app{max-width:none}
+ html.emfull .emS td input,html.emfull .emS td select{font-size:15px}
+}
+@media (min-width:1100px) and (max-width:1499px){html:not(.emfull) .emS td input{font-size:13px}html:not(.emfull) .emS select[data-ef=sex]{appearance:none}html:not(.emfull) .emS .btn.ghost{padding:6px 0!important}}
+@media (min-width:1100px) and (max-width:1349px){html:not(.emfull) .emS td select{appearance:none;font-size:13px}}
 @media (max-width:599px){.emS .nmC{width:112px;max-width:112px}.emS input,.emS select{font-size:16px}}
 </style>
 </head>
@@ -2716,17 +2735,17 @@ function vEmp(){
   const C=empCafes(),cs=S.empAll&&C.length>1?C:C.filter(c=>c.id===S.cafe),R=cs.flatMap(c=>staffList(c.id).map(n=>({c,n,e:empOf(c.id,n)})));
   const D=R.flatMap(({e})=>EMP_DOCS.filter(([k])=>!(k==='iq'&&isSaudi(e))).map(([k])=>hcDays(empDocOf(e,k)))).filter(d=>d!=null),ex=D.filter(d=>d<=0).length,so=D.filter(d=>d>0&&d<=30).length,mk=mKey(),yr=mk.slice(0,4);
   let h=kpis([['الموظفون',R.length],['وثائق منتهية',ex,'',ex?'bad':'ok'],['تنتهي خلال 30 يوم',so,'',so?'warn':'ok'],['غيابات هذا الشهر',R.reduce((t,r)=>t+absIn(r.e,mk),0)]]);
-  h+=`<div class="row sp" style="margin-bottom:10px">${C.length>1?`<div class="seg" style="flex:none;white-space:nowrap"><button type="button" data-a="emAll" data-id="0" class="${S.empAll?'':'on'}">هذا الفرع</button><button type="button" data-a="emAll" data-id="1" class="${S.empAll?'on':''}">كل الفروع</button></div>`:'<span></span>'}<button class="btn" data-a="emNew">+ إضافة موظف</button></div>`;
+  h+=`<div class="row sp" style="margin-bottom:10px">${C.length>1?`<div class="seg" style="flex:none;white-space:nowrap"><button type="button" data-a="emAll" data-id="0" class="${S.empAll?'':'on'}">هذا الفرع</button><button type="button" data-a="emAll" data-id="1" class="${S.empAll?'on':''}">كل الفروع</button></div>`:'<span></span>'}<div class="row"><button class="btn ghost emF" data-a="emFull">${document.documentElement.classList.contains('emfull')?'رجوع للعرض العادي':'ملء الشاشة'}</button><button class="btn" data-a="emNew">+ إضافة موظف</button></div></div>`;
   const row=({c,n,e},i)=>{const at=`data-c="${esc(c.id)}" data-n="${esc(n)}"`,f=(k,x='')=>`data-ef="${k}" ${at} aria-label="${esc(EMP_L[k]+' '+n)}" ${x}`,ss=schedShift(c.id,n);
     const doc=([k,l,fm])=>{if(k==='iq'&&isSaudi(e))return '<td class="mute" style="text-align:center">لا ينطبق</td>';const d=empDocOf(e,k),src=d.ph&&phSrc(d.ph);return `<td><div class="emD"><button type="button" class="emP" data-a="emPh" data-id="${k}" ${at} aria-label="${esc((d.ph?'صورة ':'أضف صورة ')+l+' '+n)}">${src?`<img alt="" loading="lazy" src="${esc(src)}">`:CAM}</button><div><input type="date" ${f(k+'E',`value="${esc(d.exp)}"`)}><small>${expHtml(hcDays(d),fm)}</small></div></div></td>`};
     return `<tr><td class="nmC"><button type="button" data-a="emEd" ${at}>${esc(n)}</button></td>
-    <td><input style="width:90px" dir="ltr" ${f('no',`value="${esc(e.no||'')}"`)}></td><td><input type="email" style="width:200px" dir="ltr" ${f('email',`value="${esc(e.email||'')}"`)}></td>
+    <td><input style="width:90px" dir="ltr" ${f('no',`value="${esc(e.no||'')}"`)}></td><td><input type="email" style="width:200px" dir="ltr" ${f('email',`value="${esc(e.email||'')}" title="${esc(e.email||'')}"`)}></td>
     <td>${C.length>1?`<select style="width:150px" ${f('cafe')}>${C.map(z=>`<option value="${esc(z.id)}"${z.id===c.id?' selected':''}>${esc(z.name)}</option>`).join('')}</select>`:`<span style="padding:0 8px">${esc(c.name)}</span>`}</td>
     <td><select style="width:130px" ${f('sh')}><option value="">${ss?esc(ss)+' (من الجدول)':'—'}</option>${shifts(c).map(z=>`<option${z.n===e.sh?' selected':''}>${esc(z.n)}</option>`).join('')}</select></td>
     ${doc(EMP_DOCS[0])}${doc(EMP_DOCS[1])}
     <td><input style="width:120px" list="em-nat" ${f('nat',`value="${esc(e.nat||'')}"`)}></td><td><select style="width:90px" ${f('sex')}><option value="">—</option>${['ذكر','أنثى'].map(z=>`<option${z===e.sex?' selected':''}>${z}</option>`).join('')}</select></td>
-    ${doc(EMP_DOCS[2])}<td><button type="button" class="btn ghost" style="${btnS}" data-a="emAb" ${at}>${absIn(e,mk)} هذا الشهر · ${absIn(e,yr)} هذه السنة</button></td></tr>`};
-  h+=R.length?`<div class="emS kf" id="empS" tabindex="0" role="region" aria-label="جدول الموظفين"><table><thead><tr><th class="nmC">الاسم</th><th>الرقم الوظيفي</th><th>الإيميل</th><th>الفرع</th><th>الشفت</th><th>الكرت الصحي</th><th>الشهادة الصحية</th><th>الجنسية</th><th>النوع</th><th>الإقامة</th><th>الغيابات</th></tr></thead><tbody>${R.map(row).join('')}</tbody></table></div><datalist id="em-nat">${NATS.map(n=>`<option value="${n}">`).join('')}</datalist>`:'<div class="card empty"><p class="mute">لا يوجد موظفون بعد. أضف أول موظف.</p></div>';
+    ${doc(EMP_DOCS[2])}<td><button type="button" class="btn ghost" style="${btnS}" data-a="emAb" ${at}><span style="display:block">${absIn(e,mk)} بالشهر</span><span style="display:block">${absIn(e,yr)} بالسنة</span></button></td></tr>`};
+  h+=R.length?`<div class="emS kf" id="empS" tabindex="0" role="region" aria-label="جدول الموظفين"><table><colgroup>${[9.5,6,14.5,8.5,8.5,11.5,11.5,6.5,5,11.5,7].map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr><th class="nmC">الاسم</th><th>الرقم الوظيفي</th><th>الإيميل</th><th>الفرع</th><th>الشفت</th><th>الكرت الصحي</th><th>الشهادة الصحية</th><th>الجنسية</th><th>النوع</th><th>الإقامة</th><th>الغيابات</th></tr></thead><tbody>${R.map(row).join('')}</tbody></table></div><datalist id="em-nat">${NATS.map(n=>`<option value="${n}">`).join('')}</datalist>`:'<div class="card empty"><p class="mute">لا يوجد موظفون بعد. أضف أول موظف.</p></div>';
   const L=cs.flatMap(c=>S.staff.filter(s=>s.cafe===c.id&&s.off).map(s=>({c,n:s.name})));
   if(L.length)h+=`<div class="card" style="margin-top:16px"><h3>تركوا العمل أو انتقلوا</h3>${L.map(({c,n})=>{const at=`data-c="${esc(c.id)}" data-n="${esc(n)}"`;return `<div class="log" style="grid-template-columns:minmax(0,1fr) auto"><b>${esc(n)}</b><span class="row" style="gap:6px"><button class="btn ghost" style="${btnS}" data-a="emBack" ${at}>إرجاع</button>${S.emp.some(x=>x.cafe===c.id&&x.name===n)?`<button class="btn ghost" style="${btnS};color:var(--bad);border-color:var(--bad)" data-a="emDel" ${at}>حذف بياناته</button>`:''}</span></div>`}).join('')}</div>`;
   return h+'<p class="note">اكتب في الخانة مباشرة ويُحفظ التعديل لوحده. يصل تنبيه للمدير قبل انتهاء الكرت الصحي أو الشهادة أو الإقامة بـ 30 يوماً. الكرت الصحي والإقامة وصورهما يشوفها مدير المقهى فقط، والمدرب إذا سمح له المدير.</p>'}
@@ -2784,7 +2803,8 @@ NEW_IC.emp='<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 
 MODS.push(['emp','سجل الموظفين']);
 XPX.emp=vEmp;
 {const _x=XVX;XVX=id=>id==='emp'?S.role!=='bar'&&has('emp'):_x(id)}
-Object.assign(XA,{emAll:id=>{S.empAll=id==='1';render()},emNew:()=>empForm(''),emEd:(_,b)=>empForm(b.dataset.c,b.dataset.n),emPh:(id,b)=>empPhoto(b.dataset.c,b.dataset.n,id),emAb:(_,b)=>empAbs(b.dataset.c,b.dataset.n),
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').open&&document.documentElement.classList.contains('emfull'))XA.emFull()});
+Object.assign(XA,{emFull:()=>{document.documentElement.classList.toggle('emfull');render()},emAll:id=>{S.empAll=id==='1';render()},emNew:()=>empForm(''),emEd:(_,b)=>empForm(b.dataset.c,b.dataset.n),emPh:(id,b)=>empPhoto(b.dataset.c,b.dataset.n,id),emAb:(_,b)=>empAbs(b.dataset.c,b.dataset.n),
   emBack:(_,b)=>store.put('staff',{...staffDoc(b.dataset.c,b.dataset.n),off:false}),
   emDel:(_,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للحذف';return}const x=S.emp.find(z=>z.cafe===b.dataset.c&&z.name===b.dataset.n);if(x&&empOk(x.cafe))store.del('emp',x.id)}});
 
