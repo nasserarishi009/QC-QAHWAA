@@ -82,11 +82,13 @@ nav div{direction:inherit}
 nav button{position:relative}
 nav button.on::before{content:'';position:absolute;top:0;inset-inline:22%;height:3px;border-radius:0 0 3px 3px;background:var(--cu)}
 nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
-.opsg{display:none}
-.opsg button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;padding:8px 2px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;line-height:1.25;text-align:center;cursor:pointer}
-.opsg button svg{width:24px;height:24px;stroke:var(--cu);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.opsg button.on{background:var(--cu);border-color:var(--cu);color:#fff;font-weight:700}
-.opsg button.on svg{stroke:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tabs button{position:relative;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:44px;padding:8px 16px;font:inherit;font-size:15px;cursor:pointer}
+.tabs button.on{background:var(--cu);border-color:var(--cu);color:#fff;font-weight:700}
+.tabs b.n{display:inline-block;margin-inline-start:6px;background:var(--bad);color:#fff;border-radius:999px;font-size:12px;min-width:20px;line-height:20px;text-align:center;padding:0 5px}
+.tabs.sub{gap:4px 18px;border-bottom:1px solid var(--line)}
+.tabs.sub button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mute);padding:8px 2px}
+.tabs.sub button.on{border-color:var(--cu);background:none;color:var(--ink)}
 #side{display:none}
 .chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 .msg{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.7;font-size:15px}
@@ -100,17 +102,8 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
 .sbh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:inherit;z-index:1}
 .sbh img{width:40px;height:40px;object-fit:contain;border-radius:8px}
 .sbh b{font-size:19px;line-height:1.25}
-.sbg{padding:14px 12px 0}
-.sbg h4{margin:0 8px 6px;font-size:13px;font-weight:500;color:var(--mute)}
 .sbg{padding:6px 12px 0}
 .sba{padding-top:12px}
-.sbt{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--mute);padding:10px 12px;border-radius:10px;cursor:pointer;min-height:44px;text-align:start}
-.sbt:hover{background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.06))}
-.sbt svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;transition:transform .15s}
-.sbg:not(.op) .sbt svg{transform:rotate(90deg)}
-html[dir=rtl] .sbg:not(.op) .sbt svg{transform:rotate(90deg)}
-html[dir=ltr] .sbg:not(.op) .sbt svg{transform:rotate(-90deg)}
-.sbg.op .sbt{color:var(--ink)}
 .sbi{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:start;padding:9px 12px;border-radius:12px;cursor:pointer;min-height:44px}
 .sbi:hover{background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.06))}
 .sbi svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -127,12 +120,11 @@ html[dir=ltr] .sbg:not(.op) .sbt svg{transform:rotate(-90deg)}
  #sideBg,#menuBtn{display:none!important}
  .app{max-width:none;padding-bottom:24px}
  main{width:100%;max-width:1120px}
- nav,.opsg{display:none}
+ nav{display:none}
  header{padding:14px 28px}
  main{padding:24px 28px}
  .phead h2{font-size:30px}
 }
-.opsn{position:absolute;top:4px;inset-inline-end:6px;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px}
 .hero{background:var(--deep);color:var(--hink);margin:-16px -16px 16px;padding:4px 16px 18px}
 .hero .big{font-size:40px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
 .hero .mute{color:var(--hmute)}
@@ -146,7 +138,7 @@ dialog{border:0;border-radius:18px;padding:0;max-width:520px;width:calc(100% - 2
 dialog::backdrop{background:#0008}
 dialog form{padding:16px}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
-.opsg+.hero,.opsg+.note+.hero,.seg+.hero,.scroll+.hero,.note+.hero,[data-a=openAl]+.hero{margin:0 0 16px;border-radius:16px}
+.seg+.hero,.scroll+.hero,.note+.hero,[data-a=openAl]+.hero{margin:0 0 16px;border-radius:16px}
 .scroll{overflow-x:auto;scrollbar-width:thin}
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 .kpi div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
@@ -257,7 +249,7 @@ html[data-dn=r] .card{padding:22px;margin-bottom:20px}html[data-dn=r] .log{paddi
 }
 @media (min-width:900px){body{padding-inline-start:calc(270px * var(--zf,1))}html[data-w=s] main{max-width:780px;margin-inline:auto}html[data-w=f] main{max-width:none}}
 @media (min-width:1400px){main{max-width:1280px}}
-@media (hover:none){.sbi:hover,.sbt:hover{background:none}}
+@media (hover:none){.sbi:hover{background:none}}
 @media (orientation:landscape) and (max-height:500px){nav button{min-height:48px;padding:4px 2px}header{padding-bottom:8px}#hSub{display:none}}
 </style>
 </head>
@@ -278,12 +270,11 @@ html[data-dn=r] .card{padding:22px;margin-bottom:20px}html[data-dn=r] .log{paddi
 <main id="main"><p class="status">جاري التحميل…</p></main>
 </div>
 <nav><div>
-  <button id="t-now"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>شغلي الآن</button>
+  <button id="t-home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>الرئيسية</button>
+  <button id="t-daily"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M15 5h3v16H6V5h3"/><path d="m9 13 2 2 4-4"/></svg>المهام</button>
   <button id="t-rec"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>الوصفات</button>
-  <button id="t-cal"><svg viewBox="0 0 24 24"><path d="M5 9h12v4a6 6 0 0 1-12 0z"/><path d="M17 10h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v3M11 3v3M14 3v3"/></svg>المعايرة</button>
   <button id="t-edu"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>التعليم</button>
-  <button id="t-ops"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>المتابعة</button>
-  <button id="t-req"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>طلب تدريب</button>
+  <button id="t-more"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>المزيد</button>
 </div></nav>
 <dialog id="dlg"></dialog>
 
@@ -357,7 +348,7 @@ SAMPLE.recipes[1].notes='تقطير يدوي بثلاث صبات.';
 
 const COLS=['cafes','recipes','logs','quiz','reqs','prices','drinks','waste','items','qcl','qcruns','stock','maint','visits','fb','hand','photos','mlog','capa','rhist','staff','ready','sched','tpl','members','mquiz','cnote','launch','launchr','cup','water','alg','equip','prep','fridge','hcert','pulse','focus','ask','asklib','tev','buy','exam','sales','mtd','tinv'];
 const saveLocal=()=>ls.set('qc.local',Object.fromEntries(COLS.map(c=>[c,S[c]])));
-const S={mtd:[],focus:[],ask:[],asklib:[],tev:[],buy:[],exam:[],sales:[],fridge:[],hcert:[],pulse:[],cafes:[],recipes:[],logs:[],quiz:[],reqs:[],prices:[],drinks:[],waste:[],items:[],qcl:[],qcruns:[],stock:[],maint:[],visits:[],fb:[],hand:[],photos:[],mlog:[],capa:[],rhist:[],staff:[],ready:[],sched:[],tpl:[],members:[],mquiz:[],cnote:[],launch:[],launchr:[],cup:[],water:[],alg:[],equip:[],prep:[],fbr:0,ops:'waste',rmonth:0,role:ls.get('qc.role','bar'),cafe:ls.get('qc.cafe',''),tab:ls.get('qc.tab','rec'),name:ls.get('qc.name',''),mode:'loading',lesson:null,lvl:ls.get('qc.lvl','basic'),cal:{recipe:'',taste:'ok'}};
+const S={mtd:[],focus:[],ask:[],asklib:[],tev:[],buy:[],exam:[],sales:[],fridge:[],hcert:[],pulse:[],cafes:[],recipes:[],logs:[],quiz:[],reqs:[],prices:[],drinks:[],waste:[],items:[],qcl:[],qcruns:[],stock:[],maint:[],visits:[],fb:[],hand:[],photos:[],mlog:[],capa:[],rhist:[],staff:[],ready:[],sched:[],tpl:[],members:[],mquiz:[],cnote:[],launch:[],launchr:[],cup:[],water:[],alg:[],equip:[],prep:[],fbr:0,ops:'waste',rmonth:0,role:ls.get('qc.role','bar'),cafe:ls.get('qc.cafe',''),tab:ls.get('qc.tab',''),name:ls.get('qc.name',''),mode:'loading',lesson:null,lvl:ls.get('qc.lvl','basic'),cal:{recipe:'',taste:'ok'}};
 let db=null;
 
 const tol=r=>cfgOf(S.cafes.find(c=>c.id===r.cafe)).tol[r.method]||{dose:0.5,out:10}; // تقدير: هامش السماح
@@ -439,12 +430,14 @@ function render(){
   if(!myCafes().find(c=>c.id===S.cafe))S.cafe=myCafes()[0]?.id||'';
   $('editCafe').hidden=!S.cafes.length||!(coach||(S.role==='mgr'&&canEdit()));
   $('brandBtn').hidden=S.role!=='mgr'||!S.cafes.length;applyBrand();renderBell();
-  const staff=S.role==='bar',vis={now:true,rec:true,cal:has('cal'),edu:has('edu'),ops:opsList().length>0,req:!staff&&has('req')};
-  for(const t in vis)$('t-'+t).hidden=!vis[t];
-  document.querySelector('nav div').style.setProperty('--n',Object.values(vis).filter(Boolean).length);
-  if(!vis[S.tab]&&!(S.tab==='ai'&&aiOk())&&!(S.tab in XP()&&xVis(S.tab)))S.tab=staff?'now':'rec';
+  const MN=menuNow();
+  if(S.mode!=='loading'&&!sideVis(curPg()))setPg(MN[0].tabs[0].ids[0]);
   $('cafeSel').innerHTML=myCafes().length?myCafes().map(c=>`<option value="${esc(c.id)}"${c.id===S.cafe?' selected':''}>${esc(c.name)}</option>`).join(''):'<option>لا توجد مقاهٍ بعد</option>';
-  for(const t of ['now','rec','cal','edu','ops','req'])$('t-'+t).classList.toggle('on',S.tab===t);
+  const G=grpOf(curPg()),NB=['home','daily','rec','edu'];
+  for(const k of NB)$('t-'+k).hidden=!MN.some(g=>g.k===k);
+  document.querySelector('nav div').style.setProperty('--n',1+NB.filter(k=>MN.some(g=>g.k===k)).length);
+  for(const k of NB)$('t-'+k).classList.toggle('on',G?.k===k);
+  $('t-more').classList.toggle('on',!NB.includes(G?.k));
   try{renderSide()}catch(e){}
   const m=$('main');
   if(S.mode==='loading'){m.innerHTML='<p class="status">جاري التحميل…</p>';return}
@@ -452,9 +445,9 @@ function render(){
   if(!S.cafes.length&&S.tab!=='edu'){m.innerHTML=banner+`<div class="card empty"><h3>ابدأ بإضافة أول مقهى</h3><p class="mute">${coach?'أضف المقهى ثم ضع وصفة لكل بن يستخدمه.':'لم يضف المدرب مقهاك بعد.'}</p>${coach?'<button class="btn" data-a="cafe">+ إضافة مقهى</button>':''}</div>`;return}
   const newTab=_lastTab!==S.tab+'|'+(S.ops||'');_lastTab=S.tab+'|'+(S.ops||'');
   if(newTab)setTimeout(()=>{const el=document.querySelector('main .scroll .btn:not(.ghost)');if(!el)return;const y=scrollY;el.scrollIntoView({inline:'nearest',block:'nearest'});if(scrollY!==y)scrollTo(0,y)},0);
-  const alN=S.role==='mgr'&&S.mode!=='loading'?alertsNow():[];
+  const alN=S.role==='mgr'&&S.mode!=='loading'&&G?.k==='home'?alertsNow():[];
   const alB=alN.length?`<button class="card" data-a="openAl" style="width:100%;text-align:start;cursor:pointer;border:2px solid var(--bad);display:flex;gap:10px;align-items:center"><span class="dot bad"></span><span style="flex:1"><b>${alN.length} تنبيه للمدير</b><br><span class="mute">${esc(alN[0][1])}${alN.length>1?' وغيرها':''}</span></span><span class="mute">عرض</span></button>`:'';
-  const html=pageHead()+alB+(S.tab==='rec'?vRecipes():S.tab==='cal'?vCal():S.tab==='req'?vReq():S.tab==='ai'?vAI():S.tab==='ops'?vOps():XP()[S.tab]?`<div class="xp xp-${S.tab}">${XPL(S.tab)()}</div>`:vEdu())+banner;
+  const html=pageHead()+pageTabs()+alB+(S.tab==='rec'?vRecipes():S.tab==='cal'?vCal():S.tab==='req'?vReq():S.tab==='ai'?vAI():S.tab==='ops'?vOps():XP()[S.tab]?`<div class="xp xp-${S.tab}">${XPL(S.tab)()}</div>`:vEdu())+banner;
   // نفس المحتوى: لا نعيد بناء الصفحة (أسرع، ويحفظ مكان التمرير وما فتحه المستخدم)
   if(m.__h===html&&m.firstChild===m.__fc&&!newTab)return;
   m.innerHTML=html;m.__h=html;m.__fc=m.firstChild;
@@ -616,18 +609,40 @@ const inRange=(t,a,b)=>t>=a&&t<b;
 S.wf=ls.get('qc.wf',{kind:'shot',reason:'معايرة'});
 const OPS=[['qc','الجودة اليومية',1],['hand','تسليم الشفت',1],['waste','الهدر',1],['fb','ملاحظات الزبائن',1],['stock','مخزون البن',1],['maint','الصيانة',1],['capa','الإجراءات التصحيحية',1],['branches','مقارنة الفروع',0],['visit','زيارة الجودة',0],['cost','تكلفة الكوب',0],['report','التقرير الشهري',0]];
 const OPS_IC={qc:'<path d="M9 4h6v3H9z"/><path d="M15 5h3v16H6V5h3"/><path d="m9 13 2 2 4-4"/>',hand:'<path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/>',waste:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',fb:'<path d="M4 5h16v11H9l-5 4z"/>',stock:'<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',maint:'<path d="M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9a4 4 0 0 0-2-2z"/>',capa:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',branches:'<path d="M5 20V10M12 20V4M19 20v-7"/>',visit:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',cost:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.2 0-2.2-.6-2.6-1.6M12 6.5v1.5M12 16v1.5"/>',report:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 17v-3M12 17v-6M15 17v-4"/>'};
-const SIDE=[['نظرة عامة',['now','al','health','ops:branches','bench','visits','owner']],['التشغيل',['open','rec','cal','ops:qc','ops:hand','sched']],['الجودة',['ops:capa','ops:visit','fridge','water','hcert','cup','ops:fb','alg']],['المخزون والصيانة',['ops:stock','ops:waste','ops:maint','equip']],['الفريق والتدريب',['edu','req','skills','lad','pts','notes','launch','pulse']],['التقارير والتكلفة',['ops:report','year','ops:cost','roast']],['الإعدادات',['users','tpl','set']]];
+/* القائمة: كل عنصر صفحة واحدة، بداخلها تبويبات، وكل تبويب فيه صفحة أو أكثر.
+   k المفتاح، t الاسم، c اللون، tabs: [اسم التبويب، [معرّفات الصفحات]]. الصفحة المخفية أو غير المسجلة لا تظهر. */
+function menuOf(role){
+  const bar=role==='bar',coach=role==='coach',m=(k,t,c,tabs)=>({k,t,c,tabs:tabs.map(([t,ids])=>({t,ids}))});
+  const contact=m('contact',coach?'الطلبات والزيارات':'تواصل مع المدرب','#2f5d8a',[[coach?'أسئلة المدراء':'اسأل المدرب',['ask']],[coach?'طلبات التدريب':'طلب تدريب',['req']],['المواعيد',['tcal']],['تقارير الزيارات',['ops:visit']]]);
+  const people=[['المهارات',['skills','lad','buddy']],['جدول الشفتات',['sched']],['النقاط والملاحظات',['pts','notes']],['الشهادات الصحية',['hcert']],['نبض الفريق',['pulse']]];
+  return [
+    m('home','الرئيسية','#2f5d8a',coach?[['لوحة المدرب',['dash']],['أولوية الزيارات',['visits']],['شغلي الآن',['now']]]:[['شغلي الآن',['now']],['مهام المدير',['mtask']]]),
+    ...(coach?[contact]:[]),
+    m('daily','المهام اليومية','#9A4F1D',[['قائمة الشفت',['ops:qc']],['افتتاح الفرع',['open']],['الثلاجة والماء',['fridge','water']],['تسليم الشفت',['ops:hand']]]),
+    m('rec','الوصفات والمعايرة','#9A4F1D',[['الوصفات',['rec']],['المعايرة',['cal']],['تذوق البن',['cup']],['المكونات والحساسية',['alg']],['المشروبات الجديدة',['launch']]]),
+    m('stock',bar?'المخزون والهدر':'المخزون والتكلفة','#55606b',[['مخزون البن',['ops:stock']],['الهدر',['ops:waste']],['المشتريات',['buy']],['التكلفة',['ops:cost','roast']],['البن مقابل المبيعات',['sales']]]),
+    m('equip','المعدات','#55606b',[['الصيانة',['ops:maint']],['دليل الأعطال',['equip']]]),
+    m('issue','المشاكل والشكاوى','#2f7a3d',[['الإجراءات التصحيحية',['ops:capa']],['ملاحظات الزبائن',['ops:fb','cmp']]]),
+    m('edu','التعليم','#6b4fa0',[['الدروس',['edu']],['الاختبار العملي',['exam']],...(bar?[['مكتبة الإجابات',['ask']]]:[])]),
+    ...(bar?[m('me','ملفي','#6b4fa0',[...people,['العرض',['disp']]])]:[m('team','الفريق','#6b4fa0',[['الموظفون',['emp']],...people]),...(coach?[]:[contact]),
+      m('rep','التقارير','#55606b',[['صحة المقهى',['health']],['الأسبوع والشهر والسنة',['week','ops:report','year']],['المقارنات',['ops:branches','bench']],['صفحة المالك',['owner']]]),
+      m('set','الإعدادات','#55606b',[['بيانات المقهى',['set']],['المستخدمون',['users']],['القوالب',['tpl']],['وضع رمضان',['ram']],['العرض',['disp']]])])];
+}
+const menuNow=()=>menuOf(S.role).map(g=>({...g,tabs:g.tabs.map(t=>({...t,ids:t.ids.filter(sideVis)})).filter(t=>t.ids.length)})).filter(g=>g.tabs.length);
+const curPg=()=>S.tab==='ops'?'ops:'+S.ops:S.tab;
+const setPg=id=>{if(id.startsWith('ops:')){S.ops=id.slice(4);S.tab='ops'}else S.tab=id};
+const grpOf=id=>menuNow().find(g=>g.tabs.some(t=>t.ids.includes(id)));
+function goPg(id){const g=menuNow().find(g=>'g:'+g.k===id);setPg(g?g.tabs[0].ids[0]:id);setTab(S.tab)}
+const pgN=id=>S.cafes.length&&S.mode!=='loading'&&id==='ops:capa'?openIssues(S.cafe).length:0;
 const PAGE={open:['افتتاح الفرع','جاهزية الافتتاح، والتحضير قبل الذروة، والالتزام بالوقت'],rec:['الوصفات','وصفات المقهى لكل بن وطريقة تحضير'],cal:['معايرة الإسبريسو','سجل المعايرة اليومي ومقارنته بالوصفة'],ai:['مساعد القهوة','اسأل عن الوصفات والنسبة وكل ما يخص القهوة المختصة'],edu:['التعليم','دروس واختبارات للمستوى الأساسي والمتقدم'],req:['طلب تدريب','تواصل مدير الفرع مع المدرب'],al:['التنبيهات','ما يحتاج انتباه المدير الآن'],
  qc:['قائمة الفحص اليومية','قائمة الفحص حسب الشفت، بالاسم والوقت والصورة'],hand:['تسليم الشفت','ما يحتاج الشفت التالي معرفته'],waste:['الهدر','تسجيل الهدر بالريال وأسبابه'],fb:['ملاحظات الزبائن','ما قاله الزبائن وكيف عولج'],stock:['مخزون البن','الكميات وعمر البن من التحميص'],maint:['الصيانة','مهام المعدات ومواعيدها'],capa:['الإجراءات التصحيحية','المهام المخالفة والمتأخرة حتى تُغلق'],branches:['مقارنة الفروع','أداء الفروع خلال آخر 7 أيام'],visit:['زيارة الجودة','تقرير زيارة المدرب للفرع'],cost:['تكلفة الكوب','تكلفة كل مشروب وهامش الربح'],report:['التقرير الشهري','ملخص الشهر لصاحب المقهى'],now:['شغلي الآن','ما عليك في هذا الشفت، بالترتيب'],health:['صحة المقهى','مؤشر أسبوعي من 100 واتجاهه'],visits:['أولوية الزيارات','المقاهي مرتبة حسب حاجتها لزيارة المدرب'],owner:['صفحة المالك','معاينة ما يراه صاحب المقهى'],sched:['جدول الشفتات','من يعمل في كل شفت، مع تحذير نقص المهارات'],skills:['جواز المهارات','مهارات كل موظف واعتمادها من المدير أو المدرب'],pts:['نقاط الفريق','النقاط والشارات وترتيب الشهر'],tpl:['مكتبة القوالب','ابنِ مرة وانسخ لعدة مقاهٍ'],users:['المستخدمون','الدخول بالإيميل وتحديد دور كل شخص ومقهاه'],set:['الإعدادات والبيانات','الصلاحيات والهوامش والنجاح وملف الإكسل الشامل']};
 const aiOk=()=>S.role==='coach'||has('ai');
-function sideVis(id){if(id in XP())return xVis(id);if(id==='al')return S.role!=='bar'&&alOk();if(id==='ai')return aiOk();if(id.startsWith('ops:'))return opsList().some(x=>x[0]===id.slice(4));return {rec:true,cal:has('cal'),edu:has('edu'),req:S.role!=='bar'&&has('req')}[id]}
-function sideIc(id){if(NEW_IC[id])return NEW_IC[id];if(id==='ai')return '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>';if(id.startsWith('ops:'))return OPS_IC[id.slice(4)]||'';const el=id==='al'?$('bell'):$('t-'+id);return el?.querySelector('svg')?.innerHTML||''}
+function sideVis(id){if(id in XP())return !!xVis(id);if(id==='al')return S.role!=='bar'&&alOk();if(id==='ai')return aiOk();if(id.startsWith('ops:'))return opsList().some(x=>x[0]===id.slice(4));return {rec:true,cal:has('cal'),edu:has('edu'),req:S.role!=='bar'&&has('req')}[id]}
+function sideIc(id){if(NEW_IC[id])return NEW_IC[id];if(id==='ai')return '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>';if(id.startsWith('ops:'))return OPS_IC[id.slice(4)]||'';return ''}
 function renderSide(){
   const sd=$('side');if(!sd)return;const c=cafeObj(),lg=$('logo');
-  const n=id=>{if(!S.cafes.length||S.mode==='loading')return 0;if(id==='ops:capa')return openIssues(S.cafe).length;if(id==='al')return alertsNow().length;return 0};
-  const on=id=>id.startsWith('ops:')?S.tab==='ops'&&S.ops===id.slice(4):S.tab===id;
-  const item=id=>{const k=id.replace('ops:',''),x=n(id);return `<button class="sbi${on(id)?' on':''}" data-a="side" data-id="${id}"${on(id)?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${sideIc(id)}</svg><span>${esc(PAGE[k][0])}</span>${x?`<b class="n">${x}</b>`:''}</button>`};
-  sd.innerHTML=`<div class="sbh">${lg&&!lg.hidden?`<img alt="" src="${esc(lg.src)}">`:''}<b>${esc(c.name||'جودة المقهى')}</b></div>`+(aiOk()?`<div class="sbg sba">${item('ai')}</div>`:'')+SIDE.map(([g,ids])=>{const L=ids.filter(sideVis);if(!L.length)return '';const act=L.some(on),st=ls.get('qc.sideg',{}),op=act||(g in st?st[g]:false);return `<div class="sbg${op?' op':''}"><button type="button" class="sbt" data-a="sideG" data-id="${esc(g)}" aria-expanded="${op}"><span>${g}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${op?L.map(item).join(''):''}</div>`}).join('');
+  const g0=grpOf(curPg()),btn=(id,t,ic,on,x)=>`<button class="sbi${on?' on':''}" data-a="side" data-id="${id}"${on?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${esc(t)}</span>${x?`<b class="n">${x}</b>`:''}</button>`;
+  sd.innerHTML=`<div class="sbh">${lg&&!lg.hidden?`<img alt="" src="${esc(lg.src)}">`:''}<b>${esc(c.name||'جودة المقهى')}</b></div>`+(aiOk()?`<div class="sbg sba">${btn('ai',PAGE.ai[0],sideIc('ai'),S.tab==='ai')}</div>`:'')+`<div class="sbg">${menuNow().map(g=>btn('g:'+g.k,g.t,GRP_IC[g.k],g0?.k===g.k,g.tabs.flatMap(t=>t.ids).reduce((n,id)=>n+pgN(id),0))).join('')}</div>`;
 }
 /* ---------- صلاحيات وإعدادات المقهى ---------- */
 const canEdit=()=>S.role==='coach'||(S.role==='mgr'&&cafeObj().mgrEdit!==false);
@@ -636,9 +651,8 @@ const TOL_DEF={espresso:{dose:0.3,out:2},filter:{dose:0.5,out:10},daily:{dose:2,
 const cfgOf=c=>{const g=(c||cafeObj()).cfg||{};return {tol:{...TOL_DEF,...(g.tol||{})},pass:g.pass||66,skills:g.skills||SK_DEF,req:g.req||SK_DEF.slice(0,2)}};
 const passMark=()=>cfgOf().pass/100;
 const saveCfg=p=>store.put('cafes',{...cafeObj(),cfg:{...(cafeObj().cfg||{}),...p}});
+const GRP_IC={home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',daily:OPS_IC.qc,rec:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/>',stock:OPS_IC.stock,equip:OPS_IC.maint,issue:OPS_IC.capa,edu:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5 6.5-5s5.7 1.5 6.5 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 15c1.6.7 2.6 2.4 3 5"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/>',contact:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',rep:OPS_IC.report,set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'};
 const NEW_IC={open:'<path d="M4 21h16M6 21V4h9l3 2v15"/><path d="M13 12h.01"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5 6.5-5s5.7 1.5 6.5 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 15c1.6.7 2.6 2.4 3 5"/>',now:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',health:'<path d="M3 12h4l2-5 4 10 2-5h6"/>',visits:'<path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>',owner:'<path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M10 21v-5h4v5"/>',sched:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',skills:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17c1-2 6-2 7 0"/>',pts:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',tpl:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'};
-const GRP_COL={'نظرة عامة':'#2f5d8a','العمليات':'#9A4F1D','ضمان الجودة':'#2f7a3d','الفريق والتدريب':'#6b4fa0','الإدارة والتقارير':'#55606b'};
-const accOf=k=>{for(const [g,ids] of SIDE)if(ids.some(i=>i.replace('ops:','')===k))return GRP_COL[g];return '#9A4F1D'};
 const kpis=L=>`<div class="xks">${L.map(([l,v,s,t])=>`<div class="xk${t?' '+t:''}"><span>${esc(l)}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`).join('')}</div>`;
 const XP=()=>({open:()=>(readyCard()+prepCard()+openCard())||'<div class="card"><p class="mute">فعّل خدمة الجودة اليومية أو المعايرة لهذا المقهى لتظهر جاهزية الافتتاح.</p></div>',now:()=>focusCard()+mtCard()+weekBanner()+noteBanner()+myBuddyCard()+prepCard()+vNow()+beanReadyCard(),notes:vNotes,launch:vLaunch,cup:vCup,bench:vBench,water:vWater,alg:vAlg,equip:vEquip,roast:vRoast,health:vHealth,visits:vVisits,owner:vOwner,sched:vSched,skills:vSkills,pts:vPts,tpl:vTpl,set:vSet,users:vUsers,lad:vLad,fridge:vFridge,hcert:vHcert,pulse:vPulse,year:vYear,...XPX});
 const XPL=k=>['skills','pts','sched','notes'].includes(k)&&staffHidden()?lockedStaff:XP()[k];
@@ -688,13 +702,20 @@ function readyCard(){
   ${!r.taste&&S.role!=='bar'?'<button class="btn full" style="margin-top:8px" data-a="taste">تذوّقت أول شوت وهو مطابق</button>':''}</div>`;
 }
 
+// سطر مختصر في الرئيسية، والبطاقة الكاملة في «افتتاح الفرع»
+function readyLine(){
+  if(!has('qc')&&!has('cal'))return '';
+  const ok=readyOf().ok;
+  return `<button type="button" class="card" data-a="side" data-id="open" style="width:100%;text-align:start;cursor:pointer;display:flex;gap:10px;align-items:center"><span class="dot ${ok?'ok':'bad'}"></span><b style="flex:1">${ok?'جاهز للافتتاح':'غير جاهز للافتتاح'}</b><span class="mute">عرض</span></button>`;
+}
+
 /* ---------- شغلي الآن ---------- */
 function vNow(){
   const cs=curShift(),its=qcItems(),run=runOf(today())||{checks:{}},n=nowMin();
   const mine=its.map((x,i)=>({x,i,w:itemWin(x),c:cv(run.checks[i])})).filter(o=>!o.c.v&&!itemLk(o.x,o.i,run)&&!qLocked(run,itemSh(o.x)));
   const myS=x=>itemSh(x)===(cs?.n||shifts()[0]?.n),late=mine.filter(o=>lateNow(o.w)>0&&myS(o.x)),cur=mine.filter(o=>!lateNow(o.w)&&myS(o.x)&&(()=>{const f=mins(o.w.from);return f==null||f<=n+30})());
   const recs=cafeRecipes(false),me=S.name?ptsFor(S.cafe,0).find(p=>p.name===S.name):null;
-  let h=readyCard();
+  let h=readyLine();
   h+=kpis([['الشفت الآن',cs?esc(cs.n):'—',cs?winTxt(cs):''],['متأخرة',late.length,'',late.length?'bad':'ok'],['مطلوبة الآن',cur.length],['نقاطي هذا الشهر',me?me.pts:'—',S.name?esc(S.name):'اكتب اسمك عند أول مهمة']]);
   const row=o=>`<div class="log" style="grid-template-columns:minmax(0,1fr) auto"><div>${o.x.crit?CRIT:''}<b>${esc(o.x.t)}</b>${o.x.req?' <span class="tag" style="font-size:12px;padding:0 8px">📷 صورة ضرورية</span>':''}${o.x.ref?` <button type="button" data-a="ph" data-id="${esc(o.x.ref)}" data-c="${esc('الصورة المرجعية: '+o.x.t)}" style="border:0;background:none;color:var(--cu);cursor:pointer;padding:0;text-decoration:underline;font:inherit">الصورة المرجعية</button>`:''}<div class="mute">${esc(o.x.s)}${o.w.from||o.w.to?' · '+winTxt(o.w):''}${lateNow(o.w)?` · <b style="color:var(--bad)">متأخر ${lateTxt(lateNow(o.w))}</b>`:''}</div></div><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn ghost ib" style="width:40px;height:40px;min-height:40px" data-a="qcPh" data-id="${o.i}" aria-label="صورة دليل">${CAM}</button><button class="btn" style="min-height:40px;padding:6px 12px" data-a="qc" data-id="${o.i}:ok">تم ✓</button></span></div>`;
   if(has('qc')){
@@ -1073,15 +1094,21 @@ async function aiAsk(q){
   S.aiBusy=false;S.chat[k]=L.slice(-40);ls.set('qc.chat',S.chat);render();setTimeout(()=>$('aiT')?.focus(),0);
 }
 function closeSide(){$('side').classList.remove('open');$('sideBg').hidden=true}
-function pageHead(){const k=S.tab==='ops'?S.ops:S.tab,p=PAGE[k],id=S.tab==='ops'?'ops:'+k:k;return p?`<div class="phead" style="--acc:${accOf(k)}"><span class="pico"><svg viewBox="0 0 24 24" aria-hidden="true">${sideIc(id)}</svg></span><div><h2>${esc(p[0])}</h2><p>${esc(p[1])}</p></div></div>`:''}
+function pageHead(){const id=curPg(),p=PAGE[id.replace('ops:','')],g=grpOf(id);return p?`<div class="phead" style="--acc:${g?g.c:'#9A4F1D'}"><span class="pico"><svg viewBox="0 0 24 24" aria-hidden="true">${g?GRP_IC[g.k]:sideIc(id)}</svg></span><div><h2>${esc(g?g.t:p[0])}</h2><p>${esc(p[1])}</p></div></div>`:''}
+/* تبويبات الصفحة، وتحتها صف ثانٍ إذا كان التبويب يجمع أكثر من صفحة */
+function pageTabs(){
+  const id=curPg(),g=grpOf(id);if(!g)return '';
+  const t0=g.tabs.find(t=>t.ids.includes(id));
+  const tag=x=>{const k=x.replace('ops:','');if(!x.startsWith('ops:')||k==='capa'||k==='branches')return '';const s=modState(k);return S.role==='coach'&&s==='expired'?' (منتهية)':s==='trial'?' (تجربة)':''};
+  const row=(L,cls)=>L.length<2?'':`<div class="tabs${cls}">${L.map(([to,t,on,n])=>`<button type="button" data-a="side" data-id="${to}" class="${on?'on':''}"${on?' aria-current="page"':''}>${esc(t)}${n?`<b class="n">${n}</b>`:''}</button>`).join('')}</div>`;
+  return row(g.tabs.map(t=>[t.ids[0],t.t+(t.ids.length<2?tag(t.ids[0]):''),t===t0,t.ids.reduce((n,x)=>n+pgN(x),0)]),'')+row(t0.ids.map(x=>[x,PAGE[x.replace('ops:','')][0]+tag(x),x===id]),' sub');
+}
 const opsList=()=>OPS.filter(([k,,st])=>(k==='capa'?has('qc')||has('maint'):k==='branches'?S.cafes.length>1:has(k))&&(st||S.role!=='bar'));
 function vOps(){
   const L=opsList();if(!L.find(x=>x[0]===S.ops))S.ops=L[0]?.[0];
-  const tag=k=>{if(k==='capa'||k==='branches')return '';const s=modState(k);return S.role==='coach'&&s==='expired'?' (منتهية)':s==='trial'?' (تجربة)':''};
-  const seg=`<div class="opsg">${L.map(([k,v])=>`<button data-a="ops" data-id="${k}" class="${S.ops===k?'on':''}" aria-pressed="${S.ops===k}"><svg viewBox="0 0 24 24" aria-hidden="true">${OPS_IC[k]||''}</svg><span>${v}${tag(k)}</span>${k==='capa'&&openIssues(S.cafe).length?`<b class="opsn">${openIssues(S.cafe).length}</b>`:''}</button>`).join('')}</div>`;
   const trial=modState(S.ops)==='trial'?`<p class="note" style="margin:-4px 0 10px">هذه الخدمة تجريبية لهذا المقهى، باقي ${trialLeft(S.ops)} يوم.</p>`:'';
   const V={capa:vCapa,branches:vBranches,qc:vQC,waste:vWaste,stock:vStock,maint:vMaint,fb:vFb,hand:vHand,cost:vCost,visit:vVisit,report:vReport}[S.ops];
-  return seg+trial+(V?V():'');
+  return trial+(V?V():'');
 }
 function vWaste(){
   const mgr=S.role!=='bar',now=Date.now(),D=864e5;
@@ -1413,7 +1440,7 @@ function vQC(){
   const fail={};for(const r of runs)for(const [i,v] of Object.entries(r.checks||{}))if(cv(v).v==='no')fail[items[i]?.t||'']=(fail[items[i]?.t||'']||0)+1;
   const top=Object.entries(fail).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,5);
   const secs=[...new Set(items.map(x=>x.s))],secsS=[...new Set(IS.map(([x])=>x.s))];
-  let h=(mgr&&shifts().length>1?`<div class="seg" style="margin-bottom:12px">${shifts().map(z=>`<button data-a="qsh" data-id="${esc(z.n)}" class="${z.n===sel?'on':''}">${esc(z.n)}</button>`).join('')}</div>`:'')+readyCard()+`<div class="hero"><div class="row sp" style="align-items:flex-end"><div><div class="mute">مهام ${esc(sel)} اليوم</div><div class="big">${done}/${IS.length}</div></div><div style="text-align:end"><div class="big" style="font-size:28px">${done?Math.round(100*ok/done):0}٪</div><div class="mute">مطابق</div></div></div><div class="bar" style="background:rgba(255,255,255,.18)"><i style="width:${100*done/nS}%"></i></div></div>`+qcLockCard(run,sel,items)+qcEditsCard(run)+qcReadings(sel);
+  let h=(mgr&&shifts().length>1?`<div class="seg" style="margin-bottom:12px">${shifts().map(z=>`<button data-a="qsh" data-id="${esc(z.n)}" class="${z.n===sel?'on':''}">${esc(z.n)}</button>`).join('')}</div>`:'')+`<div class="hero"><div class="row sp" style="align-items:flex-end"><div><div class="mute">مهام ${esc(sel)} اليوم</div><div class="big">${done}/${IS.length}</div></div><div style="text-align:end"><div class="big" style="font-size:28px">${done?Math.round(100*ok/done):0}٪</div><div class="mute">مطابق</div></div></div><div class="bar" style="background:rgba(255,255,255,.18)"><i style="width:${100*done/nS}%"></i></div></div>`+qcLockCard(run,sel,items)+qcEditsCard(run)+qcReadings(sel);
   const cs=curShift(),lateN=items.filter((x,i)=>!C(i).v&&lateNow(itemWin(x))>0).length,critN=items.filter((x,i)=>x.crit&&(C(i).v==='no'||(!C(i).v&&lateNow(itemWin(x))>0))).length;
   h+=`<div class="card" style="display:flex;gap:10px;align-items:center;padding:12px 14px"><div style="flex:1"><div class="mute">الشفت الآن</div><b>${cs?esc(cs.n)+' '+winTxt(cs):'خارج أوقات الشفتات'}</b>${lateN?`<div style="color:var(--bad);font-weight:600">${lateN} بنود تجاوزت وقتها${critN?' · منها '+critN+' حرجة':''}</div>`:''}</div>${canEdit()?'<button class="btn ghost" data-a="shEd" style="min-height:40px">تعديل الشفتات</button>':''}</div>`;
   h+=run.ver?`<div class="res ok" style="margin:0 0 12px"><b>معتمدة</b> من ${esc(run.ver.by)} (${run.ver.role==='coach'?'المدرب':'المدير'}) · ${hm(run.ver.at)}</div>`:mgr&&done?`<button class="btn full" style="margin-bottom:12px" data-a="qcVer">اعتماد قائمة اليوم (${done} من ${items.length})</button>`:'';
@@ -1706,13 +1733,14 @@ function cafeForm(){
 
 /* ---------- أحداث ---------- */
 const setTab=t=>{S.tab=t;ls.set('qc.tab',t);S.lesson=null;render();scrollTo(0,0)};
-$('t-rec').onclick=()=>setTab('rec');$('t-req').onclick=()=>setTab('req');$('t-ops').onclick=()=>setTab('ops');
-$('r-mgr').onclick=()=>{S.role='mgr';ls.set('qc.role','mgr');render()};$('t-cal').onclick=()=>setTab('cal');$('t-edu').onclick=()=>setTab('edu');
+for(const k of ['home','daily','rec','edu'])$('t-'+k).onclick=()=>goPg('g:'+k);
+const openSide=()=>{renderSide();$('side').classList.add('open');$('sideBg').hidden=false};$('t-more').onclick=openSide;
+$('r-mgr').onclick=()=>{S.role='mgr';ls.set('qc.role','mgr');render()};
 $('r-coach').onclick=()=>{S.role='coach';ls.set('qc.role','coach');render()};
 $('r-bar').onclick=()=>{S.role='bar';ls.set('qc.role','bar');render()};
 $('cafeSel').onchange=e=>{S.cafe=e.target.value;ls.set('qc.cafe',S.cafe);render()};
 setInterval(()=>{if(document.visibilityState==='visible'&&!$('dlg').open&&!busy()&&S.mode!=='loading')render()},60000);
-$('menuBtn').onclick=()=>{renderSide();$('side').classList.add('open');$('sideBg').hidden=false};$('sideBg').onclick=closeSide;
+$('menuBtn').onclick=openSide;$('sideBg').onclick=closeSide;
 $('findBtn').onclick=()=>setTab('find');$('addCafe').onclick=()=>modsForm();$('brandBtn').onclick=brandForm;$('bell').onclick=alertsDlg;$('editCafe').onclick=()=>S.role==='coach'?modsForm(cafeObj()):renameForm();
 
 document.addEventListener('click',e=>{
@@ -1736,8 +1764,7 @@ document.addEventListener('click',e=>{
   else if(a==='qdel'){if(b.dataset.sure){const it=qcItems().filter((_,i)=>i!==+id);store.put('qcl',{id:S.cafe,cafe:S.cafe,items:it})}else{b.dataset.sure=1;b.textContent='تأكيد'}}
   else if(a==='sUse'){const x=S.stock.find(z=>z.id===id);const g=$('dlg');g.innerHTML=`<form id="suF"><h2>الكمية الباقية</h2><label for="su-g">غرام</label><input id="su-g" inputmode="decimal" value="${esc(x.left)}"><p class="note">اكتب 0 إذا انتهى الكيس.</p><div class="row" style="margin-top:14px"><button class="btn">احفظ</button><button type="button" class="btn ghost" data-a="close">إلغاء</button></div></form>`;g.showModal();$('suF').onsubmit=e=>{e.preventDefault();const nl=num($('su-g').value)||0;store.put('stock',{...x,left:nl,hist:[...(x.hist||[]).slice(-60),{at:Date.now(),left:nl}]});g.close()}}
   else if(a==='mDone'){const x=S.maint.find(z=>z.id===id);if(x)needName(()=>{const g=$('dlg');let ph='';g.innerHTML=`<form id="mdF"><h2>${esc(x.name)}</h2><p class="mute">تُسجَّل باسم ${esc(S.name)} ووقت الآن.</p><button type="button" class="btn ghost" id="md-p">${CAM} أضف صورة دليل</button><img id="md-i" alt="" hidden style="width:100%;border-radius:12px;margin-top:10px"><label for="md-n">ملاحظة</label><input id="md-n"><div class="row" style="margin-top:14px"><button class="btn">تم</button><button type="button" class="btn ghost" data-a="close">إلغاء</button></div></form>`;g.showModal();$('md-p').onclick=()=>pickPhoto(p=>{ph=p;const im=$('md-i');if(im){im.src=phSrc(p);im.hidden=false}});$('mdF').onsubmit=e=>{e.preventDefault();const at=Date.now();store.put('maint',{...x,last:at,by:S.name,ph});store.put('mlog',{id:uid(),cafe:S.cafe,task:x.id,name:x.name,by:S.name,at,ph,note:$('md-n').value.trim()});g.close();flash('سُجّلت المهمة باسمك')}})}
-  else if(a==='sideG'){const st=ls.get('qc.sideg',{}),grp=b.closest('.sbg');st[id]=!grp.classList.contains('op');ls.set('qc.sideg',st);renderSide()}
-  else if(a==='side'){closeSide();if(id==='al')return alertsDlg();if(id.startsWith('ops:')){S.ops=id.slice(4);setTab('ops')}else setTab(id)}
+  else if(a==='side'){closeSide();if(id==='al')return alertsDlg();goPg(id)}
   else if(a==='aiQ')aiAsk(id);
   else if(a==='aiNew'){S.chat[chatKey()]=[];ls.set('qc.chat',S.chat);render()}
   else if(XA[a])XA[a](id,b);
@@ -2333,7 +2360,7 @@ function budSet(p){const P=staffList(S.cafe),g=$('dlg'),b=p?budOf(S.cafe,p):null
 
 /* 8) البحث في كل الأقسام */
 function findIdx(){const R=[],add=(t,s,go,id,x)=>R.push({t,s,go,id,x:x||''});
-  for(const [k,p] of Object.entries(PAGE)){const id=SIDE.flatMap(x=>x[1]).find(i=>i.replace('ops:','')===k)||k;if(sideVis(id))add(p[0],'قسم · '+p[1],'side',id)}
+  for(const [k,p] of Object.entries(PAGE)){const id=k in OPS_IC?'ops:'+k:k;if(k!=='find'&&sideVis(id))add(p[0],'قسم · '+p[1],'side',id)}
   for(const r of cafeRecipes(S.role==='coach'))add(r.bean,'وصفة · '+(METHODS[r.method]||'')+' · '+r.dose+' غ ← '+r.out+' غ'+(r.notes?' · '+r.notes:''),'side','rec');
   if(has('edu'))for(const l of LESSONS){const tx=String(l.body||'').replace(/<[^>]+>/g,' ');add(l.t,'درس · '+tx.slice(0,140),'lesG',l.id,tx)}
   if(has('qc'))for(const x of qcItems())add(x.t,'بند جودة · '+(x.s||''),'side','ops:qc');
@@ -2449,10 +2476,6 @@ function vDisp(){const d=dispGet(),seg=(k,L)=>`<div class="seg">${L.map(([v,t])=
 /* التسجيل */
 Object.assign(PAGE,{find:['البحث','ابحث في الوصفات والدروس والأقسام'],cmp:['بطاقة الشكوى','أربع خطوات وجمل جاهزة للتعامل مع الزبون'],ask:['اسأل المدرب','سؤال من المدير مع صورة، ومكتبة إجابات لكل المقاهي'],tcal:['تقويم المدرب','الزيارات والجلسات والمكالمات في مكان واحد'],buy:['المشتريات','طلبات الشراء وموافقة المالك'],buddy:['رفيق الموظف الجديد','باريستا أقدم يرافق الجديد أول شهر'],ram:['وضع رمضان','زر واحد يغيّر أوقات المقهى ويرجعها بعد العيد'],week:['ملخص الأسبوع','كل أحد: أكبر المشاكل وأفضل موظف'],exam:['الاختبار العملي','تقييم عملي وقت الزيارة يرفع درجة الموظف'],sales:['البن مقابل المبيعات','مقارنة البن المستهلك بالأكواب المباعة'],disp:['العرض','حجم الخط وعرض الشاشة لك أنت فقط']});
 Object.assign(NEW_IC,{find:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',cmp:'<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M15 10h.01M9.5 13.5c1.5 1 3.5 1 5 0"/>',ask:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5M12 17v.5"/>',tcal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 14v3M10.5 15.5h3"/>',buy:'<path d="M4 5h2l2 11h10l2-8H7"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',buddy:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 20c.7-3 3-4.5 5.5-4.5s4.8 1.5 5.5 4.5M13 16c.9-.4 1.9-.5 3-.5 2.5 0 4.8 1.5 5.5 4.5"/>',ram:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',week:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/>',exam:'<path d="M9 4h6v3H9z"/><path d="M15 5h3v16H6V5h3"/><path d="M9 12h6M9 16h4"/>',sales:'<path d="M4 20h16M7 16V10M12 16V6M17 16v-4"/>',disp:'<path d="M4 7V5h16v2M9 19h6M12 5v14"/>'});
-Object.assign(GRP_COL,{'التشغيل':'#9A4F1D','الجودة':'#2f7a3d','المخزون والصيانة':'#55606b','التقارير والتكلفة':'#55606b','الإعدادات':'#55606b'});
-(()=>{const G=Object.fromEntries(SIDE),ins=(g,after,ids)=>{const L=G[g];if(!L)return;const i=after?L.indexOf(after):-1;L.splice(i<0?(after===null?0:L.length):i+1,0,...ids)};
-  ins('نظرة عامة',null,['find']);ins('نظرة عامة','health',['week']);ins('التشغيل','sched',['ram']);ins('الجودة','ops:fb',['cmp']);ins('المخزون والصيانة','ops:stock',['sales']);ins('المخزون والصيانة','equip',['buy']);
-  ins('الفريق والتدريب','skills',['buddy']);ins('الفريق والتدريب','lad',['exam']);ins('الفريق والتدريب','req',['ask','tcal']);ins('الإعدادات',null,['disp'])})();
 MODS.push(['focus','هدف الشفت'],['cmp','بطاقة الشكوى'],['ask','اسأل المدرب'],['buy','موافقة المشتريات'],['buddy','رفيق الموظف الجديد'],['ram','وضع رمضان'],['week','ملخص الأسبوع'],['exam','الاختبار العملي'],['sales','البن مقابل المبيعات']);
 const XPX={find:vFind,cmp:vCmp,ask:vAsk,tcal:vTcal,buy:vBuy,buddy:vBuddy,ram:vRam,week:vWeek,exam:vExam,sales:vSales,disp:vDisp};
 let XVX=id=>({find:true,disp:true,cmp:has('cmp'),ask:has('ask')&&(S.role!=='bar'||S.asklib.length>0),tcal:S.role==='coach'||(S.role==='mgr'&&(has('req')||has('visit'))),buy:S.role!=='bar'&&has('buy'),buddy:has('buddy')&&has('skills'),ram:S.role!=='bar'&&has('ram'),week:S.role!=='bar'&&has('week'),exam:has('exam'),sales:S.role!=='bar'&&has('sales')&&has('cost')})[id];
@@ -2588,7 +2611,6 @@ function qcRunSave(f){const id=S.cafe+'_'+today(),r=S.qcruns.find(x=>x.id===id)|
 /* تسجيل */
 Object.assign(PAGE,{dash:['لوحة المدرب','كم مقهى وكم حساب مسجل في التطبيق'],mtask:['مهام المدير','تذكيرات أسبوعية وشهرية، والمساعد يرتّبها'],qc:['المهام اليومية','قائمة كل شفت بالاسم والوقت، تنتهي وتنقفل']});
 Object.assign(NEW_IC,{dash:'<rect x="3" y="3" width="8" height="9" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/>',mtask:'<path d="M9 5h11M9 12h11M9 19h11"/><path d="m3 5 1.5 1.5L7 4M3 12l1.5 1.5L7 11M3 19l1.5 1.5L7 18"/>'});
-(()=>{const G=Object.fromEntries(SIDE);G['نظرة عامة'].splice(G['نظرة عامة'].indexOf('find')+1,0,'dash');G['التشغيل'].splice(0,0,'mtask')})();
 MODS.push(['mtask','مهام المدير والتذكيرات']);
 for(const m of MODS)if(m[0]==='qc')m[1]='المهام اليومية';
 for(const o of OPS)if(o[0]==='qc')o[1]='المهام اليومية';
