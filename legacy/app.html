@@ -259,6 +259,26 @@ html[data-dn=r] .card{padding:22px;margin-bottom:20px}html[data-dn=r] .log{paddi
 @media (min-width:1400px){main{max-width:1280px}}
 @media (hover:none){.sbi:hover,.sbt:hover{background:none}}
 @media (orientation:landscape) and (max-height:500px){nav button{min-height:48px;padding:4px 2px}header{padding-bottom:8px}#hSub{display:none}}
+/* v21: خانة الاسم بسهم + سجل الموظفين */
+.nmp{position:relative}.nmp input{width:100%;padding-inline-end:46px}
+.nmp .nmb{position:absolute;inset-inline-end:2px;top:2px;bottom:2px;width:42px;border:0;background:none;color:var(--cu);cursor:pointer;display:grid;place-items:center}
+.nmp .nmb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.nml{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:20;max-height:240px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0004;padding:4px}
+.nml button{display:block;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:none;text-align:start;cursor:pointer}
+.nml button:hover,.nml button.on{background:var(--bg)}
+main:has(.xp-emp){max-width:none}
+.emS{overflow:auto;max-height:72dvh;border:1px solid var(--line);border-radius:12px;background:var(--card);-webkit-overflow-scrolling:touch}
+.emS table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}
+.emS th,.emS td{padding:4px 6px;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);white-space:nowrap;vertical-align:middle;background:var(--card)}
+.emS thead th{position:sticky;top:0;z-index:2;background:var(--bg);color:var(--ink);font-weight:600;padding:10px 8px}
+.emS .nmC{position:sticky;inset-inline-start:0;z-index:1;width:150px;max-width:150px}.emS thead .nmC{z-index:3}
+.emS .nmC button{border:0;background:none;padding:6px 2px;min-height:44px;width:100%;text-align:start;font-weight:600;cursor:pointer;color:var(--cu);white-space:normal;overflow-wrap:anywhere}
+.emS input,.emS select{width:100%;min-height:40px;padding:4px 8px;border:1px solid transparent;border-radius:8px;background:none;font-size:15px}
+.emS input:hover,.emS select:hover{border-color:var(--line)}.emS input:focus,.emS select:focus{border-color:var(--cu);outline:none;background:var(--bg)}
+.emD{display:flex;gap:8px;align-items:center}.emD input{width:142px}.emD small{display:block;padding-inline-start:8px}
+.emP{flex:none;width:44px;height:44px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--cu);display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden}
+.emP img{width:100%;height:100%;object-fit:cover}
+@media (max-width:599px){.emS .nmC{width:112px;max-width:112px}.emS input,.emS select{font-size:16px}}
 </style>
 </head>
 <body>
@@ -355,9 +375,9 @@ const SAMPLE={
  logs:[],quiz:[],reqs:[]};
 SAMPLE.recipes[1].notes='تقطير يدوي بثلاث صبات.';
 
-const COLS=['cafes','recipes','logs','quiz','reqs','prices','drinks','waste','items','qcl','qcruns','stock','maint','visits','fb','hand','photos','mlog','capa','rhist','staff','ready','sched','tpl','members','mquiz','cnote','launch','launchr','cup','water','alg','equip','prep','fridge','hcert','pulse','focus','ask','asklib','tev','buy','exam','sales','mtd','tinv'];
+const COLS=['cafes','recipes','logs','quiz','reqs','prices','drinks','waste','items','qcl','qcruns','stock','maint','visits','fb','hand','photos','mlog','capa','rhist','staff','ready','sched','tpl','members','mquiz','cnote','launch','launchr','cup','water','alg','equip','prep','fridge','hcert','pulse','focus','ask','asklib','tev','buy','exam','sales','mtd','tinv','emp'];
 const saveLocal=()=>ls.set('qc.local',Object.fromEntries(COLS.map(c=>[c,S[c]])));
-const S={mtd:[],focus:[],ask:[],asklib:[],tev:[],buy:[],exam:[],sales:[],fridge:[],hcert:[],pulse:[],cafes:[],recipes:[],logs:[],quiz:[],reqs:[],prices:[],drinks:[],waste:[],items:[],qcl:[],qcruns:[],stock:[],maint:[],visits:[],fb:[],hand:[],photos:[],mlog:[],capa:[],rhist:[],staff:[],ready:[],sched:[],tpl:[],members:[],mquiz:[],cnote:[],launch:[],launchr:[],cup:[],water:[],alg:[],equip:[],prep:[],fbr:0,ops:'waste',rmonth:0,role:ls.get('qc.role','bar'),cafe:ls.get('qc.cafe',''),tab:ls.get('qc.tab','rec'),name:ls.get('qc.name',''),mode:'loading',lesson:null,lvl:ls.get('qc.lvl','basic'),cal:{recipe:'',taste:'ok'}};
+const S={emp:[],mtd:[],focus:[],ask:[],asklib:[],tev:[],buy:[],exam:[],sales:[],fridge:[],hcert:[],pulse:[],cafes:[],recipes:[],logs:[],quiz:[],reqs:[],prices:[],drinks:[],waste:[],items:[],qcl:[],qcruns:[],stock:[],maint:[],visits:[],fb:[],hand:[],photos:[],mlog:[],capa:[],rhist:[],staff:[],ready:[],sched:[],tpl:[],members:[],mquiz:[],cnote:[],launch:[],launchr:[],cup:[],water:[],alg:[],equip:[],prep:[],fbr:0,ops:'waste',rmonth:0,role:ls.get('qc.role','bar'),cafe:ls.get('qc.cafe',''),tab:ls.get('qc.tab','rec'),name:ls.get('qc.name',''),mode:'loading',lesson:null,lvl:ls.get('qc.lvl','basic'),cal:{recipe:'',taste:'ok'}};
 let db=null;
 
 const tol=r=>cfgOf(S.cafes.find(c=>c.id===r.cafe)).tol[r.method]||{dose:0.5,out:10}; // تقدير: هامش السماح
@@ -521,7 +541,7 @@ function vCal(){
    <div><label for="c-o">${outLbl(r)} غ</label><input id="c-o" inputmode="decimal" required></div>
    <div><label for="c-t">الزمن (${(TU[r.method]||TU.filter)[1]})</label><input id="c-t" inputmode="decimal" required placeholder="${(TU[r.method]||TU.filter)[2]}"></div></div>
    <div class="g2"><div><label for="c-g">إعداد المطحنة</label><input id="c-g" placeholder="مثلاً 2.4"></div>
-   <div><label for="c-n">اسمك</label><input id="c-n" required value="${esc(S.name)}"></div></div>
+   <div><label for="c-n">اسمك</label>${nameInp('c-n',S.name)}</div></div>
    <label>الطعم</label><div class="seg" id="c-taste">${TASTES.map(([k,v])=>`<button type="button" data-t="${k}" class="${S.cal.taste===k?'on':''}">${v}</button>`).join('')}</div>
    <label>التقييم الحسي: اضغط على الدرجة</label><div class="sens">${SENS.map(([k,n,hint])=>{const v=(S.cal.sv||{})[k]||0;return `<div class="sr" data-sr="${k}"><div><b>${n}</b><small>${hint}</small></div><div class="stars">${[1,2,3].map(i=>`<button type="button" data-a="sv" data-id="${k}" data-k="${i}" class="${v>=i?'on':''}" aria-label="${n} ${SLV[i]}">★</button>`).join('')}<em>${SLV[v]||'اختر'}</em></div></div>`}).join('')}</div>
    <label for="c-x">الوصف الحسي بكلماتك (اختياري)</label><textarea id="c-x" rows="2" placeholder="مثلاً: حلاوة كراميل، حموضة مثل البرتقال، نهاية قصيرة"></textarea>
@@ -566,7 +586,7 @@ function vReq(){
    <label for="q-to">الموضوع</label><input id="q-to" required placeholder="مثلاً معايرة الإسبريسو للموظفين الجدد">
    <div class="g2"><div><label for="q-pp">عدد المتدربين</label><input id="q-pp" inputmode="numeric"></div>
    <div><label for="q-dt">الموعد المفضل</label><input id="q-dt" type="date"></div></div>
-   <div class="g2"><div><label for="q-by">اسم المدير</label><input id="q-by" required value="${esc(S.name)}"></div>
+   <div class="g2"><div><label for="q-by">اسم المدير</label>${nameInp('q-by',S.name)}</div>
    <div><label for="q-ph">رقم التواصل</label><input id="q-ph" inputmode="tel"></div></div>
    <label for="q-no">تفاصيل</label><textarea id="q-no" rows="2"></textarea>
    <button class="btn full" style="margin-top:14px">أرسل الطلب للمدرب</button></form>`;
@@ -735,7 +755,7 @@ function vPts(){
 }
 
 /* ---------- جواز المهارات ---------- */
-function staffList(cid){const names=new Set(S.staff.filter(s=>s.cafe===cid).map(s=>s.name));for(const q of S.quiz.filter(q=>q.cafe===cid))names.add(q.barista);for(const l of S.logs.filter(l=>l.cafe===cid))l.barista&&names.add(l.barista);return [...names].filter(Boolean).sort()}
+function staffList(cid){const left=new Set(S.staff.filter(s=>s.cafe===cid&&s.off).map(s=>s.name)),names=new Set(S.staff.filter(s=>s.cafe===cid).map(s=>s.name));for(const q of S.quiz.filter(q=>q.cafe===cid))names.add(q.barista);for(const l of S.logs.filter(l=>l.cafe===cid))l.barista&&names.add(l.barista);return [...names].filter(n=>n&&!left.has(n)).sort()}
 const staffDoc=(cid,n)=>S.staff.find(s=>s.cafe===cid&&s.name===n)||{id:cid+'_'+n,cafe:cid,name:n,skills:{}};
 function vSkills(){
   const K=cfgOf().skills,P=staffList(S.cafe),sign=S.role!=='bar',show=S.role==='bar'&&S.name?P.filter(p=>p===S.name):P;
@@ -754,7 +774,7 @@ function skToggle(p,k){
   if(s){const g=$('dlg');g.innerHTML=`<form method="dialog"><h2>${esc(k)}</h2><p>${esc(p)} · اعتمدها ${esc(s.by)} (${s.role==='coach'?'المدرب':'المدير'})</p><div class="row"><button class="btn ghost" style="color:var(--bad);border-color:var(--bad)" id="sk-x">سحب الاعتماد</button><button class="btn">إغلاق</button></div></form>`;g.showModal();$('sk-x').onclick=e=>{e.preventDefault();const sk={...d.skills};delete sk[k];store.put('staff',{...d,skills:sk});g.close()};return}
   needName(()=>{store.put('staff',{...d,skills:{...(d.skills||{}),[k]:{by:S.name,role:S.role,at:Date.now()}}});flash('اعتُمدت المهارة')});
 }
-function addStaff(){const g=$('dlg');g.innerHTML=`<form id="asF"><h2>موظف جديد</h2><label for="as-n">الاسم</label><input id="as-n" required><div class="row" style="margin-top:14px"><button class="btn">أضف</button><button type="button" class="btn ghost" data-a="close">إلغاء</button></div></form>`;g.showModal();$('asF').onsubmit=e=>{e.preventDefault();const n=$('as-n').value.trim();if(!n)return;store.put('staff',staffDoc(S.cafe,n));g.close()}}
+function addStaff(){const g=$('dlg');g.innerHTML=`<form id="asF"><h2>موظف جديد</h2><label for="as-n">الاسم</label><input id="as-n" required><div class="row" style="margin-top:14px"><button class="btn">أضف</button><button type="button" class="btn ghost" data-a="close">إلغاء</button></div></form>`;g.showModal();$('asF').onsubmit=e=>{e.preventDefault();const n=$('as-n').value.trim();if(!n)return;store.put('staff',{...staffDoc(S.cafe,n),off:false});g.close()}}
 
 /* ---------- جدول الشفتات ---------- */
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -1100,7 +1120,7 @@ function vWaste(){
    ${k.kind==='drink'?`<label for="w-d">المشروب</label><select id="w-d">${S.drinks.filter(d=>d.cafe===S.cafe).map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('')||'<option value="">أضف المشروبات أولاً من تكلفة الكوب</option>'}</select>`:''}
    ${['shot','bean','milk'].includes(k.kind)?(()=>{const t=k.kind==='milk'?'milk':'bean',L=items(t);return L.length?`<label for="w-i">${t==='milk'?'نوع الحليب':'البن'}</label><select id="w-i">${L.map(i=>`<option value="${esc(i.id)}"${i.id===(t==='bean'?defBean(k.kind==='shot'):'')?' selected':''}>${esc(i.name)}</option>`).join('')}</select>`:''})():''}
    <div class="g2"><div><label for="w-q">${WK[k.kind][1]}</label><input id="w-q" inputmode="decimal" required value="${k.kind==='shot'||k.kind==='drink'?1:''}"></div>
-   <div><label for="w-n">اسمك</label><input id="w-n" required value="${esc(S.name)}"></div></div>
+   <div><label for="w-n">اسمك</label>${nameInp('w-n',S.name)}</div></div>
    ${k.kind==='shot'?`<p class="note">يُحسب الشوت بجرعة وصفة المقهى (${espDose()} غ). شوتات سجل المعايرة تُحسب تلقائياً، فلا تسجلها هنا.</p>`:''}
    <label>السبب</label><div class="seg">${WR.map(r=>`<button type="button" data-a="wr" data-id="${r}" class="${k.reason===r?'on':''}">${r}</button>`).join('')}</div>
    <button class="btn full" style="margin-top:14px">احفظ</button>
@@ -1354,16 +1374,18 @@ const hm=t=>t?new Date(t).toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',m
 const phSrc=p=>{if(!p)return '';if(p.startsWith('a:'))return '/_blob/'+encodeURIComponent(p.slice(2));const d=S.photos.find(x=>x.id===p.slice(2))?.data;return okPhoto(d)?d:''};
 const okPhoto=d=>typeof d==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d);
 const CAM='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-function needName(then){if(S.name)return then();const g=$('dlg');g.innerHTML=`<form id="nmF"><h2>اكتب اسمك</h2><p class="mute">كل مهمة تُسجَّل باسمك ووقتها.</p><input id="nm" required><div class="row" style="margin-top:14px"><button class="btn">متابعة</button><button type="button" class="btn ghost" data-a="close">إلغاء</button></div></form>`;g.showModal();$('nmF').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim();if(!n)return;S.name=n;ls.set('qc.name',n);g.close();then()}}
-async function takePhoto(file){
+function needName(then){if(S.name)return then();const g=$('dlg');g.innerHTML=`<form id="nmF"><h2>اكتب اسمك</h2><p class="mute">كل مهمة تُسجَّل باسمك ووقتها.</p>${nameInp('nm','')}<div class="row" style="margin-top:14px"><button class="btn">متابعة</button><button type="button" class="btn ghost" data-a="close">إلغاء</button></div></form>`;g.showModal();$('nmF').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim();if(!n)return;S.name=n;ls.set('qc.name',n);g.close();then()}}
+async function takePhoto(file,opt){
   const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)});
   const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);
   const as=await window.claude?.use?.('assets');
-  if(as){try{const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.75));const up=await as.upload(blob);return 'a:'+up.id}catch(e){}}
+  if(as){try{const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.75));const up=await as.upload(blob,opt);return 'a:'+up.id}catch(e){if(opt?.priv)throw e}}
+  // صورة خاصة لا تُحفظ أبداً في مجموعة الصور المشتركة مع الفريق
+  if(opt?.priv&&db)throw new Error('upload');
   let d=c.toDataURL('image/jpeg',.6);if(d.length>350000){const c2=document.createElement('canvas');c2.width=c.width/2;c2.height=c.height/2;c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);d=c2.toDataURL('image/jpeg',.6)}
-  const id=uid();await store.put('photos',{id,cafe:S.cafe,data:d,at:Date.now()});return 'p:'+id;
+  const id=uid();await store.put('photos',{id,cafe:opt?.cafe||S.cafe,data:d,at:Date.now()});return 'p:'+id;
 }
-function pickPhoto(cb){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.capture='environment';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;flash('جاري رفع الصورة…');try{cb(await takePhoto(f))}catch(e){flash('تعذّر رفع الصورة')}};inp.click()}
+function pickPhoto(cb,opt){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(!opt?.any)inp.capture='environment';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;flash('جاري رفع الصورة…');try{cb(await takePhoto(f,opt))}catch(e){flash('تعذّر رفع الصورة')}};inp.click()}
 function showPhoto(p,cap){const src=phSrc(p);if(!src)return flash('الصورة غير متاحة');const g=$('dlg');g.innerHTML=`<form method="dialog"><img alt="" src="${esc(src)}" style="width:100%;border-radius:12px"><p class="mute">${esc(cap||'')}</p><button class="btn full">إغلاق</button></form>`;g.showModal()}
 const runOf=d=>S.qcruns.find(r=>r.id===S.cafe+'_'+d);
 /* الشفتات ومواعيد البنود */
@@ -1465,7 +1487,7 @@ function capaForm(key){
   g.innerHTML=`<form id="cpF"><h2>إجراء تصحيحي</h2><p class="mute">${esc(x.t)} · ${esc(x.kind)} · <span dir="ltr">${esc(x.date)}</span></p>
   <label for="cp-c">السبب</label><textarea id="cp-c" rows="2" required>${esc(c.cause||'')}</textarea>
   <label for="cp-a">الإجراء التصحيحي</label><textarea id="cp-a" rows="2" required>${esc(c.action||'')}</textarea>
-  <div class="g2"><div><label for="cp-o">المسؤول</label><input id="cp-o" value="${esc(c.owner||'')}"></div><div><label for="cp-b">اسمك</label><input id="cp-b" required value="${esc(S.name)}"></div></div>
+  <div class="g2"><div><label for="cp-o">المسؤول</label>${nameInp('cp-o',c.owner,{opt:1})}</div><div><label for="cp-b">اسمك</label>${nameInp('cp-b',S.name)}</div></div>
   <div class="row" style="margin-top:14px"><button class="btn">احفظ</button><button type="button" class="btn ghost" data-a="close">إلغاء</button></div></form>`;
   g.showModal();
   $('cpF').onsubmit=e=>{e.preventDefault();const by=$('cp-b').value.trim();if(!by)return;S.name=by;ls.set('qc.name',by);store.put('capa',{...c,id:key,cafe:S.cafe,t:x.t,kind:x.kind,date:x.date,cause:$('cp-c').value.trim(),action:$('cp-a').value.trim(),owner:$('cp-o').value.trim(),by,at:Date.now()});g.close()};
@@ -1546,7 +1568,7 @@ function vFb(){
   let h=`<div class="hero"><div class="mute">ملاحظات سلبية في آخر 7 أيام</div><div class="big">${wk.length}</div></div>
   <form class="card" id="fF"><h2>سجّل ملاحظة زبون</h2><label>السبب</label><div class="seg" id="f-r">${FBR.map((r,i)=>`<button type="button" data-a="fbr" data-id="${i}" class="${S.fbr===i?'on':''}">${r}</button>`).join('')}</div>
   <div class="g2"><div><label for="f-d">المشروب</label><input id="f-d" list="f-dl"><datalist id="f-dl">${D.map(d=>`<option value="${esc(d.name)}">`).join('')}</datalist></div><div><label for="f-a">ماذا فعلت</label><select id="f-a"><option>أعدت التحضير</option><option>استبدال بمشروب آخر</option><option>استرجاع المبلغ</option><option>اعتذار فقط</option><option>لا شيء</option></select></div></div>
-  <div class="g2"><div><label for="f-n">ملاحظة</label><input id="f-n"></div><div><label for="f-b">اسمك</label><input id="f-b" required value="${esc(S.name)}"></div></div><button class="btn full" style="margin-top:12px">احفظ</button></form>`;
+  <div class="g2"><div><label for="f-n">ملاحظة</label><input id="f-n"></div><div><label for="f-b">اسمك</label>${nameInp('f-b',S.name)}</div></div><button class="btn full" style="margin-top:12px">احفظ</button></form>`;
   h+=`<div class="card"><h2>آخر الملاحظات</h2>${L.slice(0,25).map(x=>`<div class="log"><span class="dot ${x.reason==='مدح وإشادة'?'ok':'warn'}"></span><div><b>${esc(x.reason)}${x.drink?' · '+esc(x.drink):''}</b><div class="mute">${esc(x.action)}${x.note?' · '+esc(x.note):''}</div></div><div class="mute" style="text-align:end">${esc(nm(x.by))}<br>${ago(x.at)}</div></div>`).join('')||'<p class="mute">لا توجد ملاحظات بعد.</p>'}</div>`;
   return h;
 }
@@ -1555,7 +1577,7 @@ function vFb(){
 function vHand(){
   const L=S.hand.filter(x=>x.cafe===S.cafe).sort((a,b)=>b.at-a.at);
   let h=`<form class="card" id="hF"><h2>تسليم الشفت</h2><div class="g2"><div><label for="h-s">الشفت</label><select id="h-s"><option>صباحي</option><option>مسائي</option><option>ليلي</option></select></div><div><label for="h-g">إعداد المطحنة الآن</label><input id="h-g"></div></div>
-   <label for="h-m">نواقص</label><input id="h-m" placeholder="مثلاً حليب الشوفان، أكواب صغيرة"><label for="h-i">أعطال أو ملاحظات</label><textarea id="h-i" rows="2"></textarea><label for="h-b">اسمك</label><input id="h-b" required value="${esc(S.name)}"><button class="btn full" style="margin-top:12px">سلّم الشفت</button></form>`;
+   <label for="h-m">نواقص</label><input id="h-m" placeholder="مثلاً حليب الشوفان، أكواب صغيرة"><label for="h-i">أعطال أو ملاحظات</label><textarea id="h-i" rows="2"></textarea><label for="h-b">اسمك</label>${nameInp('h-b',S.name)}<button class="btn full" style="margin-top:12px">سلّم الشفت</button></form>`;
   h+=L.slice(0,15).map(x=>`<div class="card"><div class="row sp"><h3>${esc(x.shift)} · ${esc(nm(x.by))}</h3><span class="mute">${ago(x.at)}</span></div>${x.grind?`<div>المطحنة: ${esc(x.grind)}</div>`:''}${x.miss?`<div><b>نواقص:</b> ${esc(x.miss)}</div>`:''}${x.issue?`<div><b>ملاحظات:</b> ${esc(x.issue)}</div>`:''}</div>`).join('');
   return h;
 }
@@ -1634,6 +1656,7 @@ function alertsNow(){
   if(has('sales')&&has('cost')){const g=beanGap(S.cafe,7);if(g&&g.gap!=null&&Math.abs(g.gap)>gapLim())out.push(['bad','فرق البن مقابل المبيعات آخر 7 أيام '+g.gap+'٪، والحد '+gapLim()+'٪','sales'])}
   if(has('buy')){const n=S.buy.filter(x=>x.cafe===S.cafe&&x.st==='pend').length;if(n)out.push(['warn',n+' طلب شراء بانتظار موافقة المالك','buy'])}
   if(has('hcert'))for(const [p,d] of hcAlerts(S.cafe))if(d>0)out.push(['warn','الشهادة الصحية لـ '+nm(p)+' تنتهي بعد '+d+' يوم','hcert']);
+  if(has('emp')&&empOk(S.cafe))for(const [p,l,d,f] of empDue(S.cafe))out.push(d<=0?['bad',(f?'انتهت ':'انتهى ')+l+': '+p,'emp']:['warn',l+' لـ '+p+(f?' تنتهي':' ينتهي')+' بعد '+d+' يوم','emp']);
   const oi=openIssues(S.cafe);if(oi.length)out.unshift(['bad',oi.length+' مهام متأخرة أو متخطاة تحتاج إجراء تصحيحي','capa']);
   for(const x of oi.filter(z=>z.crit).slice(0,3).reverse())out.unshift(['bad','بند حرج: '+x.t+' ('+x.kind+')','capa']);
   return out;
@@ -1661,7 +1684,7 @@ function vLesson(){
   <div class="card lesson" style="margin-top:12px"><span class="tag">المستوى ${LEVELS[l.lv]}</span><h2 style="margin-top:8px">${l.t}</h2>${l.body}</div>
   <div class="card"><h2>اختبار الفهم</h2>${qs}
   ${checked?`<div class="res ${pass?'ok':'bad'}"><b>${score} من ${l.q.length}</b> · ${pass?'نجحت في هذا الدرس':'أعد قراءة الدرس وحاول مرة أخرى'}</div><button class="btn full" style="margin-top:10px" data-a="retry">${pass?'أعد الاختبار':'حاول مرة أخرى'}</button>`:
-  `${S.name?'':'<label for="q-n">اسمك (لتظهر نتيجتك لمديرك)</label><input id="q-n">'}<button class="btn full" style="margin-top:10px" data-a="check">صحّح إجاباتي</button>`}</div>`;
+  `${S.name?'':'<label for="q-n">اسمك (لتظهر نتيجتك لمديرك)</label>'+nameInp('q-n','',{opt:1})}<button class="btn full" style="margin-top:10px" data-a="check">صحّح إجاباتي</button>`}</div>`;
 }
 
 /* ---------- نوافذ ---------- */
@@ -1859,7 +1882,7 @@ function vNotes(){
   if(staff){if(!S.name)return `<div class="card empty"><p class="mute">اكتب اسمك لترى ملاحظاتك.</p><button class="btn" data-a="askName">اكتب اسمي</button></div>`;const M=L.filter(x=>x.to===S.name);return kpis([['جديدة',M.filter(x=>!x.seen).length,'',M.some(x=>!x.seen)?'bad':'ok'],['كل الملاحظات',M.length]])+(M.map(card).join('')||'<div class="card empty"><p class="mute">لا توجد ملاحظات لك.</p></div>')}
   const P=staffList(S.cafe);
   let h=kpis([['ملاحظات هذا الشهر',L.filter(x=>x.at>=monthBounds(0)[0]).length],['لم يُطّلع عليها',L.filter(x=>!x.seen).length,'',L.some(x=>!x.seen)?'warn':'ok'],['الموظفون',P.length]]);
-  if(S.role==='mgr'||(S.role==='coach'&&!staffHidden()))h+=`<form class="card kf" id="cnF"><h3>ملاحظة جديدة لموظف</h3><div class="g2"><div><label for="cn-t">الموظف</label><input id="cn-t" list="cn-l" required><datalist id="cn-l">${P.map(p=>`<option value="${esc(p)}">`).join('')}</datalist></div><div><label for="cn-k">النوع</label><select id="cn-k">${Object.entries(NK).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div></div><label for="cn-x">الملاحظة</label><textarea id="cn-x" rows="3" required placeholder="مثلاً: ممتاز في المعايرة هذا الأسبوع، ركّز على نظافة أنبوب البخار بعد كل مشروب."></textarea><button class="btn" style="margin-top:10px">أرسل للموظف</button><p class="note">تبقى الملاحظة في ملف الموظف، ويظهر لك متى اطّلع عليها.</p></form>`;
+  if(S.role==='mgr'||(S.role==='coach'&&!staffHidden()))h+=`<form class="card kf" id="cnF"><h3>ملاحظة جديدة لموظف</h3><div class="g2"><div><label for="cn-t">الموظف</label>${nameInp('cn-t','',{staff:1})}</div><div><label for="cn-k">النوع</label><select id="cn-k">${Object.entries(NK).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div></div><label for="cn-x">الملاحظة</label><textarea id="cn-x" rows="3" required placeholder="مثلاً: ممتاز في المعايرة هذا الأسبوع، ركّز على نظافة أنبوب البخار بعد كل مشروب."></textarea><button class="btn" style="margin-top:10px">أرسل للموظف</button><p class="note">تبقى الملاحظة في ملف الموظف، ويظهر لك متى اطّلع عليها.</p></form>`;
   const per=[...new Set(L.map(x=>x.to))];
   h+=per.map(p=>`<h3 style="margin:16px 4px 6px">${esc(nm(p))} <span class="mute" style="font-weight:400">(${L.filter(x=>x.to===p).length})</span></h3>`+L.filter(x=>x.to===p).map(card).join('')).join('')||'<div class="card empty"><p class="mute">لا توجد ملاحظات بعد.</p></div>';
   return h}
@@ -2227,7 +2250,6 @@ document.addEventListener('submit',e=>{
 /* ---------- v19: أفكار 22 و23 ديسمبر + العرض لكل مستخدم ---------- */
 const D1=864e5;
 const cfgV=(k,def)=>{const v=cafeObj().cfg?.[k];return v==null?def:v};
-const selStaff=(id,val)=>`<select id="${id}">${staffList(S.cafe).map(p=>`<option value="${esc(p)}"${p===val?' selected':''}>${esc(nm(p))}</option>`).join('')}</select>`;
 const isMgr=()=>S.role!=='bar';
 
 /* 1) جاهزية البن لكل كيس: راحة / جاهز / قارب ينتهي / انتهى */
@@ -2328,8 +2350,8 @@ function vBuddy(){const P=staffList(S.cafe),K=cfgOf().skills,mgr=isMgr();
   if(mgr)h+='<button class="btn full" data-a="budSet" data-id="">+ موظف جديد ورفيقه</button>';
   return h+`<p class="note">الرفيق يأكد إنه شاف الجديد يسوي المهارة صح، ويكسب 3 نقاط لكل مهارة. الاعتماد الرسمي للمهارة يبقى للمدير أو المدرب من جواز المهارات. الفترة ${BUD_DAYS} يوم.</p>`}
 function budSet(p){const P=staffList(S.cafe),g=$('dlg'),b=p?budOf(S.cafe,p):null;
-  g.innerHTML=`<form id="bsF"><h2>رفيق الموظف الجديد</h2><label for="bs-n">الموظف الجديد</label>${p?`<input id="bs-n" value="${esc(p)}" readonly>`:`<input id="bs-n" list="bs-l" required placeholder="اسم الموظف الجديد"><datalist id="bs-l">${P.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`}<label for="bs-b">الرفيق (باريستا أقدم)</label>${selStaff('bs-b',b?.name)}<div class="row" style="margin-top:14px"><button class="btn">احفظ</button><button type="button" class="btn ghost" data-a="close">إلغاء</button></div></form>`;g.showModal();
-  $('bsF').onsubmit=e=>{e.preventDefault();const n=$('bs-n').value.trim(),bn=$('bs-b').value;if(!n||!bn)return;if(n===bn)return flash('اختر رفيق غير الموظف نفسه');const d=staffDoc(S.cafe,n);store.put('staff',{...d,buddy:{name:bn,from:b?.from||Date.now(),by:S.name||''}});g.close();flash('حُفظ الرفيق')}}
+  g.innerHTML=`<form id="bsF"><h2>رفيق الموظف الجديد</h2><label for="bs-n">الموظف الجديد</label>${p?`<input id="bs-n" value="${esc(p)}" readonly>`:nameInp('bs-n','',{staff:1,ph:'اسم الموظف الجديد'})}<label for="bs-b">الرفيق (باريستا أقدم)</label>${nameInp('bs-b',b?.name,{staff:1})}<div class="row" style="margin-top:14px"><button class="btn">احفظ</button><button type="button" class="btn ghost" data-a="close">إلغاء</button></div></form>`;g.showModal();
+  $('bsF').onsubmit=e=>{e.preventDefault();const n=$('bs-n').value.trim(),bn=$('bs-b').value.trim();if(!n||!bn)return;if(n===bn)return flash('اختر رفيق غير الموظف نفسه');const d=staffDoc(S.cafe,n);store.put('staff',{...d,buddy:{name:bn,from:b?.from||Date.now(),by:S.name||''}});g.close();flash('حُفظ الرفيق')}}
 
 /* 8) البحث في كل الأقسام */
 function findIdx(){const R=[],add=(t,s,go,id,x)=>R.push({t,s,go,id,x:x||''});
@@ -2401,7 +2423,7 @@ const exPct=x=>Math.round(100*EXK.reduce((t,[k])=>t+(+x.s?.[k]||0),0)/(EXK.lengt
 const exOf=(cid,p)=>S.exam.filter(x=>x.cafe===cid&&x.name===p);
 function vExam(){const can=S.role==='coach'||(S.role==='mgr'&&canEdit()),L=S.exam.filter(x=>x.cafe===S.cafe&&(S.role!=='bar'||x.name===S.name)).sort((a,b)=>b.at-a.at);
   let h=kpis([['اختبارات هذا الشهر',L.filter(x=>x.at>=monthBounds(0)[0]).length],['نسبة النجاح',L.length?Math.round(100*L.filter(x=>x.pass).length/L.length)+'٪':'—'],['درجة النجاح',exPass()+'٪']]);
-  if(can)h+=`<form class="card kf" id="exF"><h3>اختبار عملي جديد</h3><div class="g2"><div><label for="ex-n">الموظف</label>${selStaff('ex-n')}</div><div><label for="ex-d">المشروب</label><input id="ex-d" list="ex-dl" placeholder="مثال: فلات وايت"><datalist id="ex-dl">${S.drinks.filter(d=>d.cafe===S.cafe).map(d=>`<option value="${esc(d.name)}">`).join('')}</datalist></div></div>
+  if(can)h+=`<form class="card kf" id="exF"><h3>اختبار عملي جديد</h3><div class="g2"><div><label for="ex-n">الموظف</label>${nameInp('ex-n','',{staff:1})}</div><div><label for="ex-d">المشروب</label><input id="ex-d" list="ex-dl" placeholder="مثال: فلات وايت"><datalist id="ex-dl">${S.drinks.filter(d=>d.cafe===S.cafe).map(d=>`<option value="${esc(d.name)}">`).join('')}</datalist></div></div>
    ${EXK.map(([k,t])=>`<div style="margin:10px 0"><b>${t}</b><div class="seg" style="margin-top:6px">${[1,2,3,4,5].map(v=>`<button type="button" data-a="exV" data-id="${k}" data-k="${v}" class="${S.ex?.[k]===v?'on':''}">${v}</button>`).join('')}</div></div>`).join('')}
    <label for="ex-o">ملاحظة</label><input id="ex-o"><button class="btn full" style="margin-top:10px">احفظ النتيجة</button><p class="note">كل بند من 5. النجاح ${exPass()}٪ أو أكثر، والاختبار الناجح يُحسب في السلّم الوظيفي.</p></form>`;
   h+=`<div class="card"><h3>النتائج</h3>${L.slice(0,40).map(x=>`<div class="log" style="grid-template-columns:auto minmax(0,1fr) auto"><span class="dot ${x.pass?'ok':'bad'}"></span><div><b>${esc(nm(x.name))}</b>${x.drink?' · '+esc(x.drink):''}<div class="mute">${EXK.map(([k,t])=>t+' '+(+x.s?.[k]||0)).join(' · ')}${x.note?' · '+esc(x.note):''}</div><div class="mute">${dAr(x.at)} · ${esc(x.by||'')}</div></div><b class="n" style="color:${x.pass?'var(--ok)':'var(--bad)'}">${exPct(x)}٪</b></div>`).join('')||'<p class="mute">لا توجد اختبارات بعد.</p>'}</div>`;
@@ -2477,7 +2499,7 @@ document.addEventListener('submit',e=>{const id=e.target.id,v=k=>$(k)?.value.tri
   if(id==='baF'){e.preventDefault();saveCfg({buyAuto:Math.max(0,num(v('ba-v'))||0)});flash('حُفظ الحد');return}
   if(id==='rmF'){e.preventDefault();const r=ramCfg(),peaks=[];for(let i=0;i<=r.peaks.length;i++){const q={n:v('rm-pn'+i),from:$('rm-pf'+i)?.value||'',to:$('rm-pt'+i)?.value||''};if(q.n&&q.from)peaks.push(q)}
     const ram={open:$('rm-o').value||r.open,shifts:r.shifts.map((s,i)=>({n:s.n,from:$('rm-sf'+i).value||s.from,to:$('rm-st'+i).value||s.to})),peaks};saveCfg({ram});flash('حُفظت أوقات رمضان');return}
-  if(id==='exF'){e.preventDefault();const s=S.ex||{};if(EXK.some(([k])=>!s[k]))return flash('اختر رقماً لكل بند');const x={id:uid(),cafe:S.cafe,name:$('ex-n').value,drink:v('ex-d'),s:{...s},note:v('ex-o'),by:S.name||'',at:Date.now()};if(!x.name)return flash('اختر الموظف');x.pass=exPct(x)>=exPass();store.put('exam',x);S.ex={};flash(x.pass?'نجح ✓ '+exPct(x)+'٪':'لم ينجح: '+exPct(x)+'٪');render();return}
+  if(id==='exF'){e.preventDefault();const s=S.ex||{};if(EXK.some(([k])=>!s[k]))return flash('اختر رقماً لكل بند');const x={id:uid(),cafe:S.cafe,name:$('ex-n').value.trim(),drink:v('ex-d'),s:{...s},note:v('ex-o'),by:S.name||'',at:Date.now()};if(!x.name)return flash('اختر الموظف');x.pass=exPct(x)>=exPass();store.put('exam',x);S.ex={};flash(x.pass?'نجح ✓ '+exPct(x)+'٪':'لم ينجح: '+exPct(x)+'٪');render();return}
   if(id==='epF'){e.preventDefault();saveCfg({exPass:Math.min(100,Math.max(1,num(v('ep-v'))||70))});flash('حُفظت درجة النجاح');return}
   if(id==='slF'){e.preventDefault();const dt=v('sl-d')||today(),cups={};for(const d of S.drinks.filter(z=>z.cafe===S.cafe)){const n=num(v('sl-'+d.id));if(n>0)cups[d.id]=n}store.put('sales',{id:S.cafe+'_'+dt,cafe:S.cafe,date:dt,cups,by:S.name||'',at:Date.now()});S.sd=dt;flash('حُفظت المبيعات');return}
   if(id==='sgF'){e.preventDefault();saveCfg({salesGap:Math.max(1,num(v('sg-v'))||10)});flash('حُفظ الحد');return}
@@ -2622,6 +2644,128 @@ function vUsersTr(){const mine=myCafes().map(c=>c.id),M=S.members.filter(m=>!m.p
   return kpis([['المقاهي',mine.length],['مدراء',M.filter(m=>m.role==='mgr').length],['موظفون',M.filter(m=>m.role==='bar').length]])+`<div class="card"><h3>المستخدمون في مقاهيك</h3>${M.length?`<div class="scroll"><table><thead><tr><th>الاسم</th><th>الدور</th><th>المقاهي</th></tr></thead><tbody>${M.map(m=>`<tr><td><b>${esc(pName(m.id))}</b></td><td><span class="tag">${ROLES[m.role]||''}</span></td><td>${esc(cn(m))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">لا يوجد مستخدمون ظاهرون.</p>'}</div><p class="note">أنت مدرب مدعو: تشوف المقاهي اللي حددها لك المدرب الرئيسي فقط. إضافة المستخدمين ورموز الدعوة عند المدير والمدرب الرئيسي.</p>`}
 document.addEventListener('submit',e=>{if(e.target.id!=='tiF')return;e.preventDefault();if(!mainTr())return;const cafes=S.cafes.filter((c,j)=>$('ti-'+j)?.checked).map(c=>c.id);if(!cafes.length)return flash('اختر مقهى واحداً على الأقل');let v=newCode();while(S.tinv.some(x=>x.id===v)||S.cafes.some(c=>Object.values(c.codes||{}).includes(v)))v=newCode();store.put('tinv',{id:v,cafes,at:Date.now(),by:AU.me||S.name});flash('رمز المدرب: '+v)});
 Object.assign(XA,{tiDel:id=>store.del('tinv',id)});
+
+/* ---------- v21: اختيار الاسم من سهم أو كتابته ---------- */
+const cafePeople=(cid,staffOnly)=>{if(staffHidden(cid))return [];const N=new Set(staffList(cid));
+  if(!staffOnly)for(const m of S.members)if(!m.pending&&m.name&&((m.cafes||[]).includes(cid)||m.cafe===cid))N.add(m.name);
+  return [...N].sort((a,b)=>a.localeCompare(b,'ar'))};
+/* opt: غير إلزامي · staff: الموظفون فقط · ph: نص إرشادي */
+function nameInp(id,val,{opt,staff,ph}={}){const any=cafePeople(S.cafe,staff).length>0;
+  const inp=`<input id="${id}" autocomplete="off"${opt?'':' required'} value="${esc(val||'')}" placeholder="${esc(ph||(any?'اختر أو اكتب الاسم':'اكتب الاسم'))}"`;
+  return any?`<div class="nmp"${staff?' data-staff="1"':''}>${inp} role="combobox" aria-expanded="false" aria-autocomplete="list"><button type="button" class="nmb" tabindex="-1" aria-label="اختر من أسماء الموظفين"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>`:inp+'>'}
+const nmClose=()=>document.querySelectorAll('.nml').forEach(l=>{l.parentNode.querySelector('input').setAttribute('aria-expanded','false');l.remove()});
+function nmShow(w,q){nmClose();const inp=w.querySelector('input'),L=cafePeople(S.cafe,w.dataset.staff).filter(n=>!q||n.includes(q));if(!L.length||(L.length===1&&L[0]===q))return;
+  const l=document.createElement('div');l.className='nml';l.setAttribute('role','listbox');l.innerHTML=L.map(n=>`<button type="button" role="option" tabindex="-1" data-nm="${esc(n)}"${n===inp.value.trim()?' class="on"':''}>${esc(n)}</button>`).join('');w.append(l);inp.setAttribute('aria-expanded','true')}
+function nmPick(o){const inp=o.closest('.nmp').querySelector('input');inp.value=o.dataset.nm;nmClose();inp.dispatchEvent(new Event('change',{bubbles:true}))}
+document.addEventListener('click',e=>{const t=e.target.closest?.('.nmb,.nml button');
+  if(!t)return e.target.closest?.('.nmp')?0:nmClose();
+  if(t.dataset.nm!=null)return nmPick(t);
+  const w=t.closest('.nmp');w.querySelector('.nml')?nmClose():nmShow(w)});
+document.addEventListener('input',e=>{const w=e.target.closest?.('.nmp');if(w)nmShow(w,e.target.value.trim())});
+document.addEventListener('focusin',e=>{if(!e.target.closest?.('.nmp'))nmClose()});
+document.addEventListener('keydown',e=>{const w=e.target.closest?.('.nmp');if(!w)return;const l=w.querySelector('.nml');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!l)return nmShow(w);const B=[...l.children],i=B.findIndex(b=>b.classList.contains('on')),j=(i<0?(e.key==='ArrowDown'?0:B.length-1):i+(e.key==='ArrowDown'?1:-1)+B.length)%B.length;B[i]?.classList.remove('on');B[j].classList.add('on');B[j].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'&&l){const o=l.querySelector('.on');if(o){e.preventDefault();nmPick(o)}}
+  else if(e.key==='Escape'&&l){e.preventDefault();nmClose()}});
+
+/* ---------- v21: سجل الموظفين (جدول عرضي مثل الإكسل) ----------
+   emp: بيانات خاصة لا يرسلها الخادم إلا لمدير المقهى، وللمدرب إذا سمح المدير (shareStaff). */
+const empOk=cid=>S.role!=='bar'&&!staffHidden(cid);
+const empCafes=()=>myCafes().filter(c=>empOk(c.id)&&withCafe(c.id,()=>has('emp')));
+const empOf=(cid,n)=>S.emp.find(x=>x.cafe===cid&&x.name===n)||{id:uid(),cafe:cid,name:n};
+const empSave=(cid,n,p)=>empOk(cid)?store.put('emp',{...empOf(cid,n),...p,upd:Date.now()}):0;
+const isSaudi=e=>/^(ال)?سعودي/.test((e.nat||'').trim())||/^saudi/i.test((e.nat||'').trim());
+/* الوثائق: [المفتاح، الاسم، مؤنث] والشهادة الصحية محفوظة في hcert نفسها */
+const EMP_DOCS=[['hc','الكرت الصحي',0],['ct','الشهادة الصحية',1],['iq','الإقامة',1]];
+const empDocOf=(e,k)=>{if(k==='ct'){const x=hcOf(e.cafe,e.name)||{};return {exp:x.exp||'',ph:x.ph||''}}return {exp:e[k+'E']||'',ph:e[k+'P']||''}};
+function empDocSave(cid,n,k,p){if(!empOk(cid))return;
+  if(k==='ct')return store.put('hcert',{...(hcOf(cid,n)||{id:cid+'_'+n,cafe:cid,name:n}),...p,by:S.name||'',at:Date.now()});
+  const o={};if('exp' in p)o[k+'E']=p.exp;if('ph' in p)o[k+'P']=p.ph;return empSave(cid,n,o)}
+/* ما ينتهي خلال 30 يوم أو انتهى (الشهادة الصحية لها تنبيهها من قبل) */
+const empDue=cid=>staffList(cid).flatMap(p=>{const e=empOf(cid,p);return EMP_DOCS.filter(([k])=>k!=='ct'&&!(k==='iq'&&isSaudi(e))).map(([k,l,f])=>[p,l,hcDays(empDocOf(e,k)),f]).filter(x=>x[2]!=null&&x[2]<=30)});
+const expTxt=(d,f)=>d==null?['','لا يوجد تاريخ']:d<=0?['bad',f?'منتهية':'منتهي']:d<=30?['warn','باقي '+d+' يوم']:['ok',f?'سارية':'ساري'];
+const expHtml=(d,f)=>{const [c,t]=expTxt(d,f);return `<span class="dot ${c}"${c?'':' style="background:var(--line)"'}></span> <span${c==='bad'||c==='warn'?` style="color:var(--${c});font-weight:600"`:' class="mute"'}>${t}</span>`};
+const absIn=(e,pre)=>(e.abs||[]).filter(a=>a.d.startsWith(pre)).length;
+const schedShift=(cid,n)=>{const w=S.sched.find(x=>x.id===cid)?.wk||{};return [...new Set(Object.values(w).flatMap(d=>Object.entries(d||{}).filter(([,L])=>(L||[]).includes(n)).map(([z])=>z)))].join('، ')};
+const NATS=['سعودي','يمني','مصري','سوداني','سوري','أردني','فلبيني','هندي','بنغلاديشي','باكستاني','نيبالي','إندونيسي','إثيوبي','كيني','أوغندي','مغربي','تونسي'];
+S.empAll=false;
+function vEmp(){
+  if(staffHidden())return lockedStaff();
+  const C=empCafes(),cs=S.empAll&&C.length>1?C:C.filter(c=>c.id===S.cafe),R=cs.flatMap(c=>staffList(c.id).map(n=>({c,n,e:empOf(c.id,n)})));
+  const D=R.flatMap(({e})=>EMP_DOCS.filter(([k])=>!(k==='iq'&&isSaudi(e))).map(([k])=>hcDays(empDocOf(e,k)))).filter(d=>d!=null),ex=D.filter(d=>d<=0).length,so=D.filter(d=>d>0&&d<=30).length,mk=mKey(),yr=mk.slice(0,4);
+  let h=kpis([['الموظفون',R.length],['وثائق منتهية',ex,'',ex?'bad':'ok'],['تنتهي خلال 30 يوم',so,'',so?'warn':'ok'],['غيابات هذا الشهر',R.reduce((t,r)=>t+absIn(r.e,mk),0)]]);
+  h+=`<div class="row sp" style="margin-bottom:10px">${C.length>1?`<div class="seg" style="flex:none;white-space:nowrap"><button type="button" data-a="emAll" data-id="0" class="${S.empAll?'':'on'}">هذا الفرع</button><button type="button" data-a="emAll" data-id="1" class="${S.empAll?'on':''}">كل الفروع</button></div>`:'<span></span>'}<button class="btn" data-a="emNew">+ إضافة موظف</button></div>`;
+  const row=({c,n,e},i)=>{const at=`data-c="${esc(c.id)}" data-n="${esc(n)}"`,f=(k,x='')=>`data-ef="${k}" ${at} aria-label="${esc(EMP_L[k]+' '+n)}" ${x}`,ss=schedShift(c.id,n);
+    const doc=([k,l,fm])=>{if(k==='iq'&&isSaudi(e))return '<td class="mute" style="text-align:center">لا ينطبق</td>';const d=empDocOf(e,k),src=d.ph&&phSrc(d.ph);return `<td><div class="emD"><button type="button" class="emP" data-a="emPh" data-id="${k}" ${at} aria-label="${esc((d.ph?'صورة ':'أضف صورة ')+l+' '+n)}">${src?`<img alt="" loading="lazy" src="${esc(src)}">`:CAM}</button><div><input type="date" ${f(k+'E',`value="${esc(d.exp)}"`)}><small>${expHtml(hcDays(d),fm)}</small></div></div></td>`};
+    return `<tr><td class="nmC"><button type="button" data-a="emEd" ${at}>${esc(n)}</button></td>
+    <td><input style="width:90px" dir="ltr" ${f('no',`value="${esc(e.no||'')}"`)}></td><td><input type="email" style="width:200px" dir="ltr" ${f('email',`value="${esc(e.email||'')}"`)}></td>
+    <td>${C.length>1?`<select style="width:150px" ${f('cafe')}>${C.map(z=>`<option value="${esc(z.id)}"${z.id===c.id?' selected':''}>${esc(z.name)}</option>`).join('')}</select>`:`<span style="padding:0 8px">${esc(c.name)}</span>`}</td>
+    <td><select style="width:130px" ${f('sh')}><option value="">${ss?esc(ss)+' (من الجدول)':'—'}</option>${shifts(c).map(z=>`<option${z.n===e.sh?' selected':''}>${esc(z.n)}</option>`).join('')}</select></td>
+    ${doc(EMP_DOCS[0])}${doc(EMP_DOCS[1])}
+    <td><input style="width:120px" list="em-nat" ${f('nat',`value="${esc(e.nat||'')}"`)}></td><td><select style="width:90px" ${f('sex')}><option value="">—</option>${['ذكر','أنثى'].map(z=>`<option${z===e.sex?' selected':''}>${z}</option>`).join('')}</select></td>
+    ${doc(EMP_DOCS[2])}<td><button type="button" class="btn ghost" style="${btnS}" data-a="emAb" ${at}>${absIn(e,mk)} هذا الشهر · ${absIn(e,yr)} هذه السنة</button></td></tr>`};
+  h+=R.length?`<div class="emS kf" id="empS" tabindex="0" role="region" aria-label="جدول الموظفين"><table><thead><tr><th class="nmC">الاسم</th><th>الرقم الوظيفي</th><th>الإيميل</th><th>الفرع</th><th>الشفت</th><th>الكرت الصحي</th><th>الشهادة الصحية</th><th>الجنسية</th><th>النوع</th><th>الإقامة</th><th>الغيابات</th></tr></thead><tbody>${R.map(row).join('')}</tbody></table></div><datalist id="em-nat">${NATS.map(n=>`<option value="${n}">`).join('')}</datalist>`:'<div class="card empty"><p class="mute">لا يوجد موظفون بعد. أضف أول موظف.</p></div>';
+  const L=cs.flatMap(c=>S.staff.filter(s=>s.cafe===c.id&&s.off).map(s=>({c,n:s.name})));
+  if(L.length)h+=`<div class="card" style="margin-top:16px"><h3>تركوا العمل أو انتقلوا</h3>${L.map(({c,n})=>{const at=`data-c="${esc(c.id)}" data-n="${esc(n)}"`;return `<div class="log" style="grid-template-columns:minmax(0,1fr) auto"><b>${esc(n)}</b><span class="row" style="gap:6px"><button class="btn ghost" style="${btnS}" data-a="emBack" ${at}>إرجاع</button>${S.emp.some(x=>x.cafe===c.id&&x.name===n)?`<button class="btn ghost" style="${btnS};color:var(--bad);border-color:var(--bad)" data-a="emDel" ${at}>حذف بياناته</button>`:''}</span></div>`}).join('')}</div>`;
+  return h+'<p class="note">اكتب في الخانة مباشرة ويُحفظ التعديل لوحده. يصل تنبيه للمدير قبل انتهاء الكرت الصحي أو الشهادة أو الإقامة بـ 30 يوماً. الكرت الصحي والإقامة وصورهما يشوفها مدير المقهى فقط، والمدرب إذا سمح له المدير.</p>'}
+const EMP_L={no:'الرقم الوظيفي',email:'الإيميل',cafe:'الفرع',sh:'الشفت',nat:'الجنسية',sex:'النوع',hcE:'تاريخ انتهاء الكرت الصحي',ctE:'تاريخ انتهاء الشهادة الصحية',iqE:'تاريخ انتهاء الإقامة'};
+/* الحفظ بعد انتقال المؤشر للخانة التالية، حتى لا يُعاد رسم الجدول تحتها */
+const later=f=>setTimeout(f,0);
+const reMain=()=>{const m=$('main');m.__h='';render()};
+
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset?.ef;if(!k)return;const cid=t.dataset.c,n=t.dataset.n,v=t.value.trim();
+  if(k==='cafe'){t.blur();return empMove(cid,n,v)}
+  const dk=k.endsWith('E')&&k.slice(0,-1);
+  if(dk){if(!v&&t.validity.badInput)return;if(v&&+v.slice(0,4)<2000)return; // سنة لم تكتمل كتابتها
+    const sm=t.parentNode.querySelector('small');if(sm)sm.innerHTML=expHtml(hcDays({exp:v}),EMP_DOCS.find(x=>x[0]===dk)[2]);return later(()=>empDocSave(cid,n,dk,{exp:v}))}
+  if(k==='email'&&v&&!t.checkValidity())flash('تأكد من كتابة الإيميل');
+  later(()=>empSave(cid,n,{[k]:v}))});
+/* مكان التمرير يبقى كما هو بعد كل حفظ */
+document.addEventListener('scroll',e=>{if(e.target.id==='empS')S.empSc=[e.target.scrollLeft,e.target.scrollTop]},true);
+new MutationObserver(()=>{const el=$('empS');if(!el)S.empSc=null;else if(S.empSc)[el.scrollLeft,el.scrollTop]=S.empSc}).observe($('main'),{childList:true});
+
+function empForm(cid,n){const C=empCafes(),g=$('dlg'),nu=!n,used=!nu&&(S.logs.some(l=>l.cafe===cid&&l.barista===n)||S.quiz.some(q=>q.cafe===cid&&q.barista===n)||Object.values(S.sched.find(x=>x.id===cid)?.wk||{}).some(d=>Object.values(d||{}).some(L=>(L||[]).includes(n))));
+  g.innerHTML=`<form id="emF"><h2>${nu?'موظف جديد':esc(n)}</h2><label for="em-n">الاسم</label><input id="em-n" required value="${esc(n||'')}"${used?' readonly':''}>${used?'<p class="note">الاسم مربوط بسجلات سابقة لهذا الموظف، فلا يتغيّر.</p>':''}
+   ${nu&&C.length>1?`<label for="em-c">الفرع</label><select id="em-c">${C.map(c=>`<option value="${esc(c.id)}"${c.id===S.cafe?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}
+   <div class="row" style="margin-top:14px">${used?'':`<button class="btn">${nu?'أضف':'احفظ'}</button>`}<button type="button" class="btn ghost" data-a="close">إلغاء</button>${nu?'':`<button type="button" class="btn ghost" id="em-x" style="color:var(--bad);border-color:var(--bad)">ترك العمل</button>`}</div></form>`;g.showModal();
+  if($('em-x'))$('em-x').onclick=()=>{store.put('staff',{...staffDoc(cid,n),off:true});g.close();flash('نُقل من الجدول، وتقدر ترجعه من الأسفل')};
+  $('emF').onsubmit=async e=>{e.preventDefault();if(used)return;const v=$('em-n').value.trim(),c=$('em-c')?.value||cid||S.cafe;if(!v)return;if(v===n)return g.close();
+    if(staffList(c).includes(v))return flash('فيه موظف بنفس الاسم');g.close();
+    if(nu){await store.put('staff',{...staffDoc(c,v),off:false});return}
+    const old=S.staff.find(s=>s.cafe===c&&s.name===n),em=S.emp.find(x=>x.cafe===c&&x.name===n),hc=hcOf(c,n);
+    await store.put('staff',{...(old||{}),...staffDoc(c,v),skills:old?.skills||{},off:false});if(em)await store.put('emp',{...em,name:v});if(hc){await store.put('hcert',{...hc,id:c+'_'+v,name:v});await store.del('hcert',hc.id)}if(old)await store.del('staff',old.id)}}
+/* نقل موظف لفرع آخر: تنتقل بياناته وصوره ومهاراته، ويبقى سجله القديم في فرعه السابق */
+async function empMove(from,n,to){if(!to||to===from||!empOk(from)||!empOk(to))return reMain();if(staffList(to).includes(n)){flash('فيه موظف بنفس الاسم في هذا الفرع');return reMain()}
+  const as=await window.claude?.use?.('assets'),mv=async(p,priv)=>{if(!p||!p.startsWith('a:')||!as)return p||'';const r=await fetch(phSrc(p));if(!r.ok)throw new Error('photo');return 'a:'+(await as.upload(await r.blob(),{cafe:to,priv})).id};
+  const e=empOf(from,n),hc=hcOf(from,n),st=staffDoc(from,n);
+  try{const hcP=await mv(e.hcP,1),iqP=await mv(e.iqP,1),ctP=hc?await mv(hc.ph):'';
+    await store.put('staff',{...staffDoc(to,n),skills:{...(staffDoc(to,n).skills||{}),...(st.skills||{})},off:false});
+    await store.put('emp',{...e,cafe:to,sh:'',hcP,iqP,upd:Date.now()});
+    if(hc){await store.put('hcert',{...hc,id:to+'_'+n,cafe:to,ph:ctP});await store.del('hcert',hc.id)}
+    await store.put('staff',{...st,off:true});flash('انتقل '+n+' إلى '+(S.cafes.find(c=>c.id===to)?.name||''))}
+  catch(x){flash('تعذّر نقل الصور، حاول مرة أخرى')}
+  reMain()}
+function empPhoto(cid,n,k){const l=EMP_DOCS.find(x=>x[0]===k)[1],p=empDocOf(empOf(cid,n),k).ph,g=$('dlg'),src=phSrc(p),add=()=>pickPhoto(v=>{empDocSave(cid,n,k,{ph:v});if(g.open)g.close();flash('أُضيفت الصورة')},{cafe:cid,priv:k!=='ct',any:1});
+  if(!p)return add();
+  g.innerHTML=`<form method="dialog"><h2>${l} · ${esc(n)}</h2>${src?`<img alt="${esc(l+' '+n)}" src="${esc(src)}" style="width:100%;border-radius:12px">`:'<p class="mute">الصورة غير متاحة</p>'}<div class="row" style="margin-top:14px"><button class="btn">إغلاق</button><button type="button" class="btn ghost" id="ep-c">غيّر الصورة</button><button type="button" class="btn ghost" id="ep-x" style="color:var(--bad);border-color:var(--bad)">إزالة الصورة</button></div></form>`;g.showModal();
+  $('ep-c').onclick=add;$('ep-x').onclick=()=>{empDocSave(cid,n,k,{ph:''});g.close()}}
+const ABK=['بدون عذر','بعذر','إجازة مرضية'];
+function empAbs(cid,n){const g=$('dlg'),draw=()=>{const L=(empOf(cid,n).abs||[]).map((a,i)=>({...a,i})).sort((a,b)=>a.d<b.d?1:-1);
+   g.innerHTML=`<form id="abF"><h2>غيابات ${esc(n)}</h2><div class="g2"><div><label for="ab-d">اليوم</label><input id="ab-d" type="date" required max="${today()}" value="${today()}"></div><div><label for="ab-k">السبب</label><select id="ab-k">${ABK.map(k=>`<option>${k}</option>`).join('')}</select></div></div><label for="ab-n">ملاحظة</label><input id="ab-n"><div class="row" style="margin-top:14px"><button class="btn">سجّل الغياب</button><button type="button" class="btn ghost" data-a="close">إغلاق</button></div>
+   <div style="margin-top:14px">${L.map(a=>`<div class="log" style="grid-template-columns:minmax(0,1fr) auto"><div><b dir="ltr">${esc(a.d)}</b> · ${esc(a.k)}${a.n?`<div class="mute">${esc(a.n)}</div>`:''}</div><button type="button" class="btn ghost" style="${btnS}" data-ab="${a.i}">حذف</button></div>`).join('')||'<p class="mute">لا توجد غيابات مسجلة.</p>'}</div></form>`;
+   $('abF').onsubmit=async e=>{e.preventDefault();const d=$('ab-d').value,A=empOf(cid,n).abs||[];if(!d)return;if(A.some(a=>a.d===d))return flash('هذا اليوم مسجل من قبل');await empSave(cid,n,{abs:[...A,{d,k:$('ab-k').value,n:$('ab-n').value.trim(),by:S.name||''}]});if(g.open&&$('abF'))draw()};
+   g.querySelectorAll('[data-ab]').forEach(b=>b.onclick=async()=>{await empSave(cid,n,{abs:(empOf(cid,n).abs||[]).filter((_,i)=>i!==+b.dataset.ab)});if(g.open&&$('abF'))draw()})};
+  draw();g.showModal()}
+
+PAGE.emp=['سجل الموظفين','بيانات كل موظف في جدول واحد، مع متابعة الكرت الصحي والإقامة'];
+NEW_IC.emp='<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 4v16"/>';
+MODS.push(['emp','سجل الموظفين']);
+XPX.emp=vEmp;
+{const _x=XVX;XVX=id=>id==='emp'?S.role!=='bar'&&has('emp'):_x(id)}
+if(typeof SIDE!=='undefined')SIDE.find(g=>g[0]==='الفريق والتدريب')?.[1].unshift('emp');
+Object.assign(XA,{emAll:id=>{S.empAll=id==='1';render()},emNew:()=>empForm(''),emEd:(_,b)=>empForm(b.dataset.c,b.dataset.n),emPh:(id,b)=>empPhoto(b.dataset.c,b.dataset.n,id),emAb:(_,b)=>empAbs(b.dataset.c,b.dataset.n),
+  emBack:(_,b)=>store.put('staff',{...staffDoc(b.dataset.c,b.dataset.n),off:false}),
+  emDel:(_,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للحذف';return}const x=S.emp.find(z=>z.cafe===b.dataset.c&&z.name===b.dataset.n);if(x&&empOk(x.cafe))store.del('emp',x.id)}});
 
 boot();initAuth();
 }

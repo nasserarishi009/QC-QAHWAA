@@ -55,6 +55,8 @@ export const GET = async (req: NextRequest) => {
   // طلب الانضمام المعلّق جزء من النطاق: عند كتابة الرمز يتغيّر، فيعيد المتصفح التحميل الكامل
   // ويستلم اسم المقهى المطلوب (مستند المقهى نفسه لم يتغيّر فلا يأتي في التحميل الجزئي)
   const pend = ctx.member && ctx.member.pending && typeof ctx.member.cafe === "string" ? ctx.member.cafe : "";
-  const scope = ctx.isOwner ? "owner" : `${ctx.role}|${[...ctx.activeCafes].sort().join(",")}|${pend}`;
+  // تغيّر سماح المدير برؤية الموظفين يعيد التحميل الكامل عند المدرب، فتظهر البيانات أو تختفي
+  const staff = [...ctx.staffCafes].sort().join(",");
+  const scope = ctx.isOwner ? `owner|${staff}` : `${ctx.role}|${[...ctx.activeCafes].sort().join(",")}|${pend}|${staff}`;
   return NextResponse.json({ rows: out, cursor: last || null, scope });
 };

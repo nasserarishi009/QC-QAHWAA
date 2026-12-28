@@ -26,6 +26,8 @@ export type Ctx = {
   cafes: string[];
   /** المقاهي التي ينتمي لها واشتراكها فعّال */
   activeCafes: string[];
+  /** المقاهي التي يرى المستخدم بيانات موظفيها الخاصة: المدير دائماً، والمدرب إذا سمح المدير */
+  staffCafes: string[];
 };
 
 const asArr = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -63,6 +65,17 @@ export const subscriptionStates = async (cafeIds: string[]): Promise<Record<stri
   return out;
 };
 
+/** المقاهي التي سمح مديرها للمدرب برؤية بيانات الموظفين */
+const sharedStaffCafes = async (): Promise<string[]> => {
+  const { data } = await adminClient()
+    .from("docs")
+    .select("id")
+    .eq("col", "cafes")
+    .eq("deleted", false)
+    .eq("data->>shareStaff", "true");
+  return (data || []).map((x) => x.id as string);
+};
+
 /** يرجع سياق المستخدم الحالي، أو null إن لم يسجل الدخول */
 export const getCtx = async (): Promise<Ctx | null> => {
   const supabase = await createClient();
@@ -81,6 +94,9 @@ export const getCtx = async (): Promise<Ctx | null> => {
   const cafes = memberCafes(member);
   const states = await subscriptionStates(cafes);
   const role = isOwner ? "coach" : member && !member.pending ? ((member.role as Ctx["role"]) ?? "bar") : null;
+  const activeCafes = cafes.filter((c) => states[c]?.active);
+  const shared = role === "coach" ? await sharedStaffCafes() : [];
+  const staffCafes = isOwner ? shared : role === "coach" ? activeCafes.filter((c) => shared.includes(c)) : role === "mgr" ? activeCafes : [];
   return {
     userId: user.id,
     email,
@@ -89,7 +105,8 @@ export const getCtx = async (): Promise<Ctx | null> => {
     member,
     role,
     cafes,
-    activeCafes: cafes.filter((c) => states[c]?.active),
+    activeCafes,
+    staffCafes,
   };
 };
 
@@ -101,6 +118,8 @@ const intersects = (a: string[], b: string[]) => a.some((x) => b.includes(x));
 
 /** يرجع المستند بعد التنقية، أو null إن لم يكن مسموحاً */
 export const visibleDoc = (ctx: Ctx, col: string, id: string, data: Json, createdBy: string | null): Json | null => {
+  // سجل الموظفين الخاص: قبل أي قاعدة أخرى، حتى المدرب الرئيسي يحتاج سماح مدير المقهى
+  if (col === "emp") return typeof data.cafe === "string" && ctx.staffCafes.includes(data.cafe) ? data : null;
   if (ctx.isOwner) return data;
   // رموز دعوة المدربين: يراها المدرب الرئيسي فقط
   if (col === "tinv") return null;
@@ -147,9 +166,18 @@ export const checkWrite = (
   next: Json | null, // null = حذف
   prev: { data: Json; created_by: string | null } | null,
 ): WriteCheck => {
-  if (ctx.isOwner) return { ok: true, data: next ?? {} };
-  const my = ctx.activeCafes;
   const deny = (reason: string): WriteCheck => ({ ok: false, reason });
+  if (col === "emp") {
+    const can = (d: Json) => typeof d.cafe === "string" && ctx.staffCafes.includes(d.cafe);
+    if ((prev && !can(prev.data)) || (next && !can(next))) return deny("بيانات الموظفين خاصة بمدير المقهى");
+    return { ok: true, data: next ?? {} };
+  }
+  if (ctx.isOwner) {
+    // السماح برؤية بيانات الموظفين قرار مدير المقهى، فلا يغيّره المدرب
+    if (col === "cafes" && next) return { ok: true, data: { ...next, shareStaff: prev?.data.shareStaff } };
+    return { ok: true, data: next ?? {} };
+  }
+  const my = ctx.activeCafes;
   if (col === "tinv") return deny("رموز المدربين للمدرب الرئيسي فقط");
 
   if (col === "cafes") {
