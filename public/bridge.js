@@ -281,11 +281,15 @@
 
   // ---------- الصور ----------
   var assets = {
-    upload: function (blob) {
+    // opts.cafe: مقهى الصورة · opts.priv: صورة خاصة ببيانات موظف
+    upload: function (blob, opts) {
+      opts = opts || {};
+      var headers = { "content-type": blob.type || "image/jpeg", "x-cafe": opts.cafe || currentCafe() };
+      if (opts.priv) headers["x-private"] = "1";
       return fetch("/api/assets/upload", {
         method: "POST",
         credentials: "same-origin",
-        headers: { "content-type": blob.type || "image/jpeg", "x-cafe": currentCafe() },
+        headers: headers,
         body: blob,
       }).then(function (r) {
         if (!r.ok) throw new Error("upload");
